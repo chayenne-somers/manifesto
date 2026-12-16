@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync vs Agile · {name}</title>
+<meta name="claude:search" content="A comparison page between the Agile Manifesto and the Sync Manifesto: every Agile value and principle and the common Scrum practices, each marked keep, change or scratch, with where Agile falls short and what Sync does instead, plus ideas that are new in Sync. Filterable rows on a warm white paper sheet in teal and ochre.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.keep{--s:var(--teal)}.change{--s:var(--ochre-text)}.scratch{--s:#6b6a65}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.summary div{padding:18px 20px 18px 0}
+.summary b{display:block;font:900 54px/1 "Inter Tight";letter-spacing:-.04em;color:var(--s)}
+.summary span{font:700 13px "Inter Tight";letter-spacing:.12em;text-transform:uppercase;color:var(--s)}
+.summary p{margin:6px 0 0;font-size:14.5px;color:var(--ink-2)}
+.ratio{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:16px 0 4px}
+.ratio i{display:block}
+@media(max-width:640px){.summary{grid-template-columns:1fr}.summary div{border-bottom:1px solid var(--line)}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 0}
+.filters button{font:600 14px Inter;padding:9px 16px;min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.filters button:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:44px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.block-head h2{font:800 13px "Inter Tight";letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--ink)}
+.block-head span{font:italic 400 15px var(--note);color:var(--ink-3)}
+.colnames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:12px 0 4px;font:600 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row .agile{font-size:16px;color:var(--ink)}
+.row .agile small{display:block;font:900 22px/1 "Inter Tight";color:var(--ink-3);margin-bottom:6px;letter-spacing:-.03em}
+.row.scratch .agile p{text-decoration:line-through;text-decoration-color:rgba(107,106,101,.6);text-decoration-thickness:1.5px;color:var(--ink-2)}
+.row p{margin:0}
+.pill{display:inline-block;font:800 11px "Inter Tight";letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--s);padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.row .short{font:italic 400 16px/1.45 var(--note);color:var(--ink-2)}
+.row .sync{border-left:3px solid var(--s);padding-left:16px}
+.row .sync p{font:700 16.5px/1.4 "Inter Tight";color:var(--teal);margin-bottom:8px}
+.row .sync .pchip{font-size:.76rem}
+.colnames-hide{display:none}
+@media(max-width:860px){.row,.colnames{grid-template-columns:1fr;gap:10px}.colnames{display:none}}
+.scrum .row{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.15fr)}
+.scrum .row .agile{font:800 17px "Inter Tight"}
+@media(max-width:860px){.scrum .row{grid-template-columns:1fr}}
+.hidden{display:none}
+.new{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0}
+.new div{padding:18px 22px 18px 0;border-bottom:1px solid var(--line)}
+.new h3{font:800 18px/1.25 "Inter Tight";color:var(--teal);margin:0 0 6px}
+.new h3::before{content:"+ ";color:var(--ochre)}
+.new p{margin:0 0 8px;font-size:15px;color:var(--ink-2)}
+.closing{margin-top:44px;padding:22px 0;border-top:3px double var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.closing p{margin:0}
+.closing .big{font:800 clamp(22px,3vw,30px)/1.15 "Inter Tight";letter-spacing:-.02em;color:var(--teal)}
+@media(max-width:720px){.closing{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head wrap">
+    <div class="eyebrow">Sync vs Agile</div>
+    <h1>Keep the goals. Replace the assumptions.</h1>
+    <p>Agile was not wrong. It was built for teams of humans who write the code themselves. Below, every value and principle of the Agile Manifesto and the Scrum practices most teams use, each marked: what Sync keeps, what it changes, and what it scratches.</p>
+  </div>
+
+  <section style="padding-top:28px">
+    <div class="wrap">
+      <div class="ratio" id="ratio" aria-hidden="true"></div>
+      <div class="summary" id="summary"></div>
+      <div class="filters" role="group" aria-label="Show">
+        <button type="button" data-f="all" aria-pressed="true">Everything</button>
+        <button type="button" data-f="keep" aria-pressed="false">Keep</button>
+        <button type="button" data-f="change" aria-pressed="false">Change</button>
+        <button type="button" data-f="scratch" aria-pressed="false">Scratch</button>
+      </div>
+
+      <div class="block-head"><h2>The four values</h2><span>Agile Manifesto, 2001</span></div>
+      <div class="colnames"><span>Agile said</span><span>Where it falls short</span><span>What Sync says</span></div>
+      <div id="values"></div>
+
+      <div class="block-head"><h2>The twelve principles</h2><span>Agile Manifesto, 2001</span></div>
+      <div class="colnames"><span>Agile said</span><span>Where it falls short</span><span>What Sync says</span></div>
+      <div id="principles"></div>
+
+      <div class="block-head"><h2>Scrum in practice</h2><span>how most teams live Agile</span></div>
+      <div class="colnames"><span>Practice</span><span>Where it falls short</span><span>What Sync does instead</span></div>
+      <div class="scrum" id="scrum"></div>
+
+      <div class="block-head" id="new-block"><h2>New in Sync</h2><span>no Agile counterpart</span></div>
+      <div class="new" id="new"></div>
+
+      <div class="closing">
+        <p class="big">Agile's goals, new assumptions.</p>
+        <p class="muted">Sync keeps what Agile was for: working closely with the customer, welcoming change, simplicity and technical excellence. It replaces what Agile assumed: that humans write the code, that work comes in timeboxes, and that the team as a whole owns the result. Agile's wording on this page is paraphrased; the original is at <a href="https://agilemanifesto.org">agilemanifesto.org</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+  const label = { keep: "Keep", change: "Change", scratch: "Scratch" };
+  const chips = refs => (refs || []).map(chip).join("");
+  const row = (status, agileHtml, short, syncText, refs) =>
+    `<div class="row ${status}" data-s="${status}">
+      <div class="agile">${agileHtml}</div>
+      <div><span class="pill">${label[status]}</span><p class="short">${short}</p></div>
+      <div class="sync"><p>${syncText}</p>${chips(refs)}</div>
+    </div>`;
+
+  document.getElementById("values").innerHTML = AGILE_VALUES.map((v, i) =>
+    row(v.status, `<small>V${i + 1}</small><p>${v.agile}</p>`, v.short, v.sync, v.refs)).join("");
+  document.getElementById("principles").innerHTML = AGILE_PRINCIPLES.map(p =>
+    row(p.status, `<small>${String(p.n).padStart(2, "0")}</small><p>${p.agile}</p>`, p.short, p.sync, p.refs)).join("");
+  document.getElementById("scrum").innerHTML = SCRUM.map(s =>
+    row(s.status, `<p>${s.name}</p>`, s.why, s.sync, [])).join("");
+  document.getElementById("new").innerHTML = NEW_IN_SYNC.map(n =>
+    `<div><h3>${n.title}</h3><p>${n.text}</p>${chip(n.ref)}</div>`).join("");
+
+  const all = [...AGILE_VALUES, ...AGILE_PRINCIPLES, ...SCRUM];
+  const count = s => all.filter(x => x.status === s).length;
+  const blurb = {
+    keep: "Still right. Some sharpened for a world where building is cheap.",
+    change: "The goal holds, but the way to reach it has to change.",
+    scratch: "Built for slow, human-only work. Replaced entirely."
+  };
+  document.getElementById("summary").innerHTML = ["keep", "change", "scratch"].map(s =>
+    `<div class="${s}"><b>${count(s)}</b><span>${label[s]}</span><p>${blurb[s]}</p></div>`).join("");
+  document.getElementById("ratio").innerHTML = ["keep", "change", "scratch"].map(s =>
+    `<i class="${s}" style="flex:${count(s)};background:var(--s)"></i>`).join("");
+
+  const buttons = document.querySelectorAll(".filters button");
+  document.querySelector(".filters").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const f = b.dataset.f;
+    buttons.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll(".row").forEach(r => r.classList.toggle("hidden", f !== "all" && r.dataset.s !== f));
+    document.getElementById("new-block").classList.toggle("hidden", f !== "all");
+    document.getElementById("new").classList.toggle("hidden", f !== "all");
+  });
+}
+</script>
+</body>
+</html>

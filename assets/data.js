@@ -260,3 +260,84 @@ window.LANDSCAPE = [
     overlap: "The bottleneck moved to deciding and validating.",
     differs: "Keeps Agile's frame; warns that fast teams can lose alignment." }
 ];
+
+// Comparison with the Agile Manifesto (2001) and common Scrum practice.
+// Agile's wording is paraphrased; the original is at agilemanifesto.org.
+// status: "keep" | "change" | "scratch"; refs: Sync theses that replace or carry it.
+window.AGILE_VALUES = [
+  { agile: "People and how they interact matter more than processes and tools.", status: "change",
+    short: "Agents only follow what is written down, and the tools decide whether humans and AI can work together at all.",
+    sync: "Human decisions and explicit rules over informal habits. Tools must work for humans and AI alike.", refs: [4, 12] },
+  { agile: "Software that works matters more than thorough documentation.", status: "change",
+    short: "With agents, written intent drives the software. Knowledge that is not written down never reaches them.",
+    sync: "Described intent over code alone: the description is the source, and the result is checked against it.", refs: [4, 5] },
+  { agile: "Working with the customer matters more than negotiating contracts.", status: "keep",
+    short: "Still true. What is missing is measuring whether the result actually helped.",
+    sync: "Kept, and sharpened: outcomes for users over features shipped.", refs: [3, 13] },
+  { agile: "Responding to change matters more than following a plan.", status: "keep",
+    short: "Still true, and change is cheaper than ever. Agile responds to change in the product, not in the system that builds it.",
+    sync: "Kept, and extended: improve the system, not only the output.", refs: [9] }
+];
+
+window.AGILE_PRINCIPLES = [
+  { n: 1, agile: "The top priority is satisfying the customer with early and continuous delivery of valuable software.", status: "change",
+    short: "'Early' turned into thin slices and minimum viable products that ship half-finished work.",
+    sync: "Satisfy the customer with complete, finished features, delivered the moment they are ready, and kept only if they earn their place.", refs: [1, 2, 3] },
+  { n: 2, agile: "Welcome changing requirements, even late in development.", status: "keep",
+    short: "Still true. But not every change is equal.",
+    sync: "Welcome change at any moment. Changing work is cheap; changing a definition is a decision.", refs: [4] },
+  { n: 3, agile: "Deliver working software frequently, on a short and fixed rhythm.", status: "scratch",
+    short: "A fixed rhythm makes finished work wait for the next boundary, and splits whole features into slices.",
+    sync: "Deliver whole, working features, each the moment it is ready. Never in slices, never on a timer.", refs: [2] },
+  { n: 4, agile: "Business people and developers work together every day.", status: "change",
+    short: "It keeps two roles with a handover in between: one decides, the other builds.",
+    sync: "Business and Product Engineers work side by side; Product Engineers turn business intent directly into features with AI.", refs: [13, 8] },
+  { n: 5, agile: "Build projects around motivated people, and trust them to get the job done.", status: "change",
+    short: "Trust does not apply to agents, and experts who review every item become bottlenecks.",
+    sync: "Trust people with decisions, give agents rules and checks. Experts improve the machine, not each ticket. Every piece has one human owner.", refs: [8, 9, 7] },
+  { n: 6, agile: "Face-to-face conversation is the most effective way to share information.", status: "scratch",
+    short: "Agents cannot hear conversations. What is only said is lost to half the team.",
+    sync: "Write intent once, for humans and AI alike: plain, structured and in one shared place.", refs: [4] },
+  { n: 7, agile: "Working software is the main measure of progress.", status: "keep",
+    short: "Still true, and more urgent: agents produce activity at scale, and activity looks like progress.",
+    sync: "Finished, working features in production are the only measure of progress. A feature is delivered or it is not.", refs: [1, 2] },
+  { n: 8, agile: "Keep a sustainable pace that everyone can maintain indefinitely.", status: "change",
+    short: "Agents do not tire. The scarce resource is human attention, not human energy.",
+    sync: "Build a self-sustaining system that runs at full AI speed, with humans steering direction, not every step.", refs: [10, 11] },
+  { n: 9, agile: "Continuous attention to technical excellence and good design.", status: "keep",
+    short: "Still true. In practice it depends on individual discipline and good days.",
+    sync: "Kept, and made systematic: Leads own excellence through rules, and machines check every change, every time.", refs: [7, 9] },
+  { n: 10, agile: "Simplicity, the art of maximising the work not done, is essential.", status: "keep",
+    short: "More important than ever. When building is cheap, products fill up with features nobody needs.",
+    sync: "Every feature earns its place: measured, reviewed, and removed when it does not.", refs: [3] },
+  { n: 11, agile: "The best architectures and designs emerge from self-organising teams.", status: "change",
+    short: "Agents cannot self-organise responsibly, and 'the team owns it' often means nobody does.",
+    sync: "Agents build freely; humans check before the point of no return. Everything has exactly one human owner.", refs: [6, 8] },
+  { n: 12, agile: "At regular intervals, the team reflects and adjusts how it works.", status: "change",
+    short: "Lessons wait for the next retrospective, and many are forgotten by then.",
+    sync: "Improve continuously: every lesson becomes a rule the same day, and every check is kept or loosened based on evidence.", refs: [9, 14] }
+];
+
+window.SCRUM = [
+  { name: "Sprints", status: "scratch", why: "Finished work waits for the sprint to end.", sync: "Continuous delivery of whole features, each when it is ready." },
+  { name: "User stories", status: "scratch", why: "Slices a feature into pieces that are not useful on their own.", sync: "A feature description: what, why, how success is measured, and which definitions it uses and changes." },
+  { name: "Story points and velocity", status: "scratch", why: "Measures effort, which is no longer the bottleneck.", sync: "Finished features in production, and whether they reached their goal." },
+  { name: "Sprint planning", status: "scratch", why: "Batches decisions into one meeting every few weeks.", sync: "Humans set priority as decisions arise; agents prepare plans and prototypes in advance." },
+  { name: "Daily standup", status: "scratch", why: "Status can be reported automatically.", sync: "A daily digest written by agents. People meet only to decide." },
+  { name: "Product backlog and grooming", status: "scratch", why: "Triage costs more than fixing; long lists hide known problems.", sync: "No backlog, only decisions. Fixes go straight to the autonomous lane." },
+  { name: "Scrum Master", status: "scratch", why: "A light, self-running process needs no guardian.", sync: "Leads own parts of the machine and improve it." },
+  { name: "Shared dev, test and acceptance stages", status: "scratch", why: "Never quite like production; acceptance becomes a queue.", sync: "A preview environment per feature, checked and approved there." },
+  { name: "Sprint review and demo", status: "change", why: "Feedback waits for the end of the sprint.", sync: "Approval in each feature's own preview, the moment it is ready." },
+  { name: "Retrospective", status: "change", why: "Improvement happens in batches.", sync: "Every lesson becomes a rule immediately; controls are reviewed on evidence." },
+  { name: "Definition of Done", status: "change", why: "'Done' often means merged, not used.", sync: "Delivered: it works, everyone affected knows, the system is updated, and it is measurable." },
+  { name: "Product Owner", status: "change", why: "Decides, but hands the building to others.", sync: "Product Engineer: decides and builds with AI, side by side with the business." },
+  { name: "Development team", status: "change", why: "Assumes only humans do the work.", sync: "Product Engineers, Leads who own the machine, and agents who own nothing." }
+];
+
+window.NEW_IN_SYNC = [
+  { title: "Nothing changes that was not described", text: "Agile assumed people know what they changed. Agents do more than asked, so every change is checked against its description.", ref: 5 },
+  { title: "Check before the point of no return", text: "Agile has no idea of where human checks belong. Sync puts them just before what cannot be undone, and nowhere else by default.", ref: 6 },
+  { title: "Humans and AI can take over each other's work", text: "Agile assumed a team of humans. Sync designs tools and knowledge so either can continue when the other stops.", ref: 12 },
+  { title: "Control deliberately", text: "Every check is an experiment that has to prove its worth, and is loosened or tightened based on evidence.", ref: 14 },
+  { title: "Exactly one human owner", text: "Agile shares ownership across the team. Sync gives everything one named person, with the authority to change it.", ref: 8 }
+];

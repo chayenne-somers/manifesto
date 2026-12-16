@@ -4,6 +4,7 @@
   var pages = [
     ["index.html", "Manifesto"],
     ["principles.html", "Map"],
+    ["agile.html", "vs Agile"],
     ["how-it-works.html", "Playbook"],
     ["roles.html", "Roles"],
     ["cases.html", "Cases"],
