@@ -107,7 +107,7 @@
     </div>`;
 
   document.getElementById("values").innerHTML = AGILE_VALUES.map((v, i) =>
-    row(v.status, `<small>V${i + 1}</small><p>${v.agile}</p>`, v.short, v.sync, v.refs)).join("");
+    row(v.status, `<small>${String(i + 1).padStart(2, "0")}</small><p>${v.agile}</p>`, v.short, v.sync, v.refs)).join("");
   document.getElementById("principles").innerHTML = AGILE_PRINCIPLES.map(p =>
     row(p.status, `<small>${String(p.n).padStart(2, "0")}</small><p>${p.agile}</p>`, p.short, p.sync, p.refs)).join("");
   document.getElementById("scrum").innerHTML = SCRUM.map(s =>
