@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case builder · {name}</title>
+<meta name="claude:search" content="An interactive case builder for the Sync Manifesto. A company case, Smartdoxx by default, is described by six definers such as team size, security and AI maturity, each set on a horizontal line with three dots. Moving a dot rewrites how Sync works for that case: roles, human checks, starting control level, autonomous work, specialist agents, delivery and risks, plus a step-by-step feature walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.builder{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);gap:44px;align-items:start}
+@media(max-width:960px){.builder{grid-template-columns:1fr}}
+.panel{position:sticky;top:84px}
+@media(max-width:960px){.panel{position:static}}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.panel-head h2{font:800 13px "Inter Tight";letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--ink)}
+.reset{font:600 13px Inter;background:none;border:0;color:var(--teal);cursor:pointer;padding:6px 0;min-height:36px;text-decoration:underline;text-decoration-color:var(--ochre);text-underline-offset:3px}
+.def{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.def-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.def-top b{font:800 16px "Inter Tight";color:var(--ink)}
+.def-top span{font:italic 400 14.5px var(--note);color:var(--ochre-text);text-align:right}
+.track{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 2px}
+.track::before{content:"";position:absolute;left:16.66%;right:16.66%;top:11px;height:2px;background:var(--ochre);opacity:.3}
+.track .fill{position:absolute;left:16.66%;top:11px;height:2px;background:var(--ochre);transition:width .25s ease}
+.dot{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0 2px 4px;cursor:pointer;font:500 12.5px/1.3 Inter;color:var(--ink-3);text-align:center;min-height:44px}
+.dot i{width:24px;height:24px;border-radius:50%;background:var(--paper);border:2px solid var(--ochre);display:block;transition:transform .15s,background .15s;position:relative;z-index:1}
+.dot[aria-checked=true] i{background:var(--ochre);box-shadow:0 0 0 5px rgba(201,139,43,.18);transform:scale(1.05)}
+.dot[aria-checked=true]{color:var(--ink);font-weight:600}
+.dot:focus-visible{outline:none}
+.dot:focus-visible i{outline:3px solid var(--teal);outline-offset:3px}
+.dot:hover i{transform:scale(1.12)}
+.dot.default::after{content:"Smartdoxx";position:absolute;top:-14px;font:700 9.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.custom-note{margin:14px 0 0;font-size:13.5px;color:var(--ink-3)}
+.out-head{padding-bottom:8px;border-bottom:3px double var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.out-head h2{font:900 clamp(26px,3.4vw,36px)/1 "Inter Tight";letter-spacing:-.03em;margin:0;color:var(--teal)}
+.out-head span{font:italic 400 15px var(--note);color:var(--ink-3)}
+.profile{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.profile span{font:600 12.5px Inter;padding:4px 10px;border-radius:99px;background:var(--teal-soft);color:var(--teal)}
+.out{padding:18px 0;border-bottom:1px solid var(--line);border-radius:4px;transition:background-color .6s}
+.out.flash{background-color:rgba(201,139,43,.14)}
+.out h3{display:flex;gap:10px;align-items:baseline;font:800 17px "Inter Tight";color:var(--ink);margin:0 0 8px}
+.out h3 small{font:900 15px "Inter Tight";color:var(--ochre-text)}
+.out p{margin:0 0 8px;color:var(--ink-2);font-size:15.5px}
+.out ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:15.5px}
+.out li{margin-bottom:5px}
+.out li strong,.out p strong{color:var(--ink)}
+.walk{counter-reset:w;list-style:none;padding:0;margin:0}
+.walk li{counter-increment:w;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.walk li:last-child{border-bottom:0}
+.walk li::before{content:counter(w);font:900 20px/1.2 "Inter Tight";color:var(--teal)}
+.risk li::marker{color:var(--ochre)}
+.sample{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head wrap">
+    <div class="eyebrow">Case builder</div>
+    <h1>One case, many contexts</h1>
+    <p>Sync is the same everywhere, but how you run it depends on the situation. Set the definers on the left and see how roles, checks and the daily work change. The default is our first real case: Smartdoxx.</p>
+  </div>
+
+  <section style="padding-top:28px">
+    <div class="wrap builder">
+      <aside class="panel" aria-label="Definers">
+        <div class="panel-head"><h2>Definers</h2><button class="reset" id="reset" type="button">Reset to Smartdoxx</button></div>
+        <div id="defs"></div>
+        <p class="custom-note" id="customNote"></p>
+      </aside>
+
+      <div>
+        <div class="out-head"><h2 id="caseTitle">Smartdoxx</h2><span id="caseSub">a small startup</span></div>
+        <div class="profile" id="profile"></div>
+        <div id="outputs"></div>
+        <p class="sample">Smartdoxx's product details are still to be filled in; the walkthrough uses a neutral example feature.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+  const DEFS = [
+    { id: "team", label: "Team size", levels: ["1 to 5 people", "6 to 20 people", "Several teams"], def: 0 },
+    { id: "sec", label: "Security and data", levels: ["Normal, little personal data", "Personal or customer data", "Critical: money, health, safety"], def: 0 },
+    { id: "reg", label: "Regulation", levels: ["GDPR basics only", "Contracts and privacy rules", "Regulated sector, audits"], def: 0 },
+    { id: "model", label: "How you deliver", levels: ["Own product", "Product plus client work", "Client projects"], def: 0 },
+    { id: "ai", label: "AI maturity", levels: ["Just starting", "Practised", "Agents run most work"], def: 1 },
+    { id: "code", label: "Codebase", levels: ["New", "Growing", "Old and complex"], def: 1 }
+  ];
+  const short = { team: ["Small team", "Mid-size team", "Several teams"], sec: ["Normal security", "Personal data", "Critical data"],
+    reg: ["Light regulation", "Contract and privacy rules", "Regulated"], model: ["Own product", "Product and clients", "Client projects"],
+    ai: ["New to agents", "Practised with agents", "Agent-run"], code: ["New codebase", "Growing codebase", "Legacy codebase"] };
+
+  let s = Object.fromEntries(DEFS.map(d => [d.id, d.def]));
+  const defs = document.getElementById("defs");
+
+  defs.innerHTML = DEFS.map(d => `
+    <div class="def">
+      <div class="def-top"><b id="l-${d.id}">${d.label}</b><span id="v-${d.id}"></span></div>
+      <div class="track" role="radiogroup" aria-labelledby="l-${d.id}" data-id="${d.id}">
+        <span class="fill" aria-hidden="true"></span>
+        ${d.levels.map((lv, i) => `<button type="button" class="dot${i === d.def ? " default" : ""}" role="radio" data-i="${i}" aria-checked="false" tabindex="-1"><i></i>${lv}</button>`).join("")}
+      </div>
+    </div>`).join("");
+
+  defs.addEventListener("click", e => {
+    const b = e.target.closest(".dot"); if (!b) return;
+    set(b.closest(".track").dataset.id, +b.dataset.i, true);
+  });
+  defs.addEventListener("keydown", e => {
+    const tr = e.target.closest(".track"); if (!tr) return;
+    const id = tr.dataset.id, k = e.key;
+    let v = s[id];
+    if (k === "ArrowRight" || k === "ArrowUp") v = Math.min(2, v + 1);
+    else if (k === "ArrowLeft" || k === "ArrowDown") v = Math.max(0, v - 1);
+    else if (k === "Home") v = 0; else if (k === "End") v = 2; else return;
+    e.preventDefault(); set(id, v, true);
+    tr.querySelector(`.dot[data-i="${v}"]`).focus();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    DEFS.forEach(d => s[d.id] = d.def); render(true);
+  });
+
+  function set(id, v, user) { if (s[id] === v) return; s[id] = v; render(user); }
+
+  // ---- How Sync adapts ----
+  function sections() {
+    const { team, sec, reg, model, ai, code } = s;
+    const risk = Math.max(sec, reg);
+    const out = [];
+
+    const roles = [
+      ["Each Product Engineer also acts as Harness Lead for their part of the system. Design and specialist knowledge come from part-time people or outside help; specialist agents do most of the checking.",
+       "Product Engineers per product area, one dedicated Harness Lead, a part-time Design Lead, and specialists shared or hired in.",
+       "Product Engineers in each team, a Harness Lead per team plus one who keeps the teams' rules aligned, a dedicated Design Lead, and specialists who serve all teams through their agents."][team]
+    ];
+    if (sec === 1) roles.push("A named owner for security and privacy, part-time is fine.");
+    if (sec === 2) roles.push("A dedicated security specialist who owns the security agent and can stop a release.");
+    if (reg === 1) roles.push("Someone owns the definitions for privacy, retention and contract terms.");
+    if (reg === 2) roles.push("A compliance owner signs off on changes in regulated areas.");
+    out.push({ key: "roles", title: "Who owns what", html: "<ul>" + roles.map(r => `<li>${r}</li>`).join("") + "</ul>" });
+
+    const checks = ["<strong>Data migrations</strong> and anything that deletes or rewrites existing data",
+      "<strong>Messages to all customers</strong>, such as emails and notifications",
+      "<strong>Login and permissions</strong> changes"];
+    if (sec >= 1) checks.push("<strong>Anything touching personal data or payments</strong>");
+    if (sec === 2) checks.push("<strong>All security-relevant code</strong>, released in stages to a small group first");
+    if (reg >= 1) checks.push("<strong>Changes to how data is stored, kept or shared</strong>");
+    if (reg === 2) checks.push("<strong>Every release in regulated scope</strong>, with a recorded approval for audits");
+    if (model === 2) checks.push("<strong>The client's approval</strong> in the preview before release");
+    out.push({ key: "checks", title: "Human checks before the point of no return",
+      html: `<p>Everything else goes to production after automated checks and the Product Engineer's approval in the preview, and is reviewed after the merge.</p><ul>${checks.map(c => `<li>${c}</li>`).join("")}</ul>` });
+
+    const tight = Math.max(0, Math.min(2, risk - ai + 1));
+    const control = [
+      "<strong>Start light.</strong> Review a sample of about one in ten merges after the fact, plus a weekly spot check. Tighten only if problems reach users.",
+      "<strong>Start moderate.</strong> Review every big feature after the merge and about a third of the rest. Loosen per area once the checks have caught nothing serious for a month.",
+      "<strong>Start tight.</strong> For the first four to six weeks, review every merge afterwards and big features before release. Loosen step by step as the numbers allow."][tight];
+    out.push({ key: "control", title: "Starting control level", html: `<p>${control}</p><p>Track what each check catches, how serious it is and what it costs, so the level can change on evidence.</p>` });
+
+    const lane = [
+      "Agents fix failing tests, update dependencies and fix clear bugs, but a person approves each fix for the first weeks.",
+      "Agents fix bugs where described behaviour is broken, add missing tests and update dependencies on their own. A daily digest says what they did.",
+      "Agents also improve performance, clean up code and apply new rules to older code. Caps on volume and cost replace approvals."][ai];
+    const codeNote = [
+      "With a new codebase, write descriptions and definitions from day one; autonomy can grow quickly.",
+      "Describe the most-used parts first; agents only fix what is described.",
+      "Start by describing existing behaviour. Undescribed behaviour is not a bug yet, so agents leave it alone until it is described."][code];
+    out.push({ key: "lane", title: "What agents do on their own", html: `<p>${lane}</p><p>${codeNote}</p>` });
+
+    const agents = ["Undescribed-change check", "Tests and quality", "Security basics"];
+    if (sec >= 1 || reg >= 1) agents.push("Privacy and data protection");
+    if (sec === 2) agents.push("Deep security: secrets, dependencies, attack paths");
+    if (reg === 2) agents.push("Compliance and audit trail");
+    if (model >= 1) agents.push("Client-specific settings");
+    if (team === 2) agents.push("Definition conflicts across teams");
+    if (ai === 2) agents.push("Cost watcher");
+    agents.push("Design consistency");
+    out.push({ key: "agents", title: "Specialist agents to start with", html: `<p>${agents.join(" · ")}</p>` });
+
+    const deliver = [
+      "Delivered when users are told in a fitting way (release note or in-app message), support has a short briefing, and usage is measured. Review after 30 to 60 days.",
+      "General features are delivered as for an own product. Work for one client sits behind that client's settings, and that client is told directly.",
+      "The client approves in the preview. Delivery includes a short demo video and a handover note. Fixed-price work is agreed as a set of whole features, each accepted in its preview."][model];
+    out.push({ key: "deliver", title: "Delivered means", html: `<p>${deliver}</p>` });
+
+    const coord = [
+      "Agents look around before they start; the few conflicts are settled between the people involved.",
+      "The definitions doc becomes important: every feature lists the definitions it uses and changes, and conflict alerts go to both Product Engineers.",
+      "Definitions are owned per domain, conflict alerts work across teams, and one light weekly look at the whole product keeps everyone aligned."][team];
+    out.push({ key: "coord", title: "Working in parallel", html: `<p>${coord}</p>` });
+
+    const steps = [
+      `<strong>Describe.</strong> ${model === 2 ? "The Product Engineer writes the description together with the client" : "The Product Engineer writes the description with the business"}: what, why, how success is measured, which definitions it uses and changes.`,
+      `<strong>Build loop.</strong> Agents build and test until every check passes: ${agents.slice(0, 3).join(", ").toLowerCase()}${agents.length > 3 ? " and more" : ""}.`,
+      `<strong>Approve in the preview.</strong> ${["The Product Engineer", "The Product Engineer", "The Product Engineer and the client"][model]}${sec === 2 ? ", plus the security specialist for anything security-relevant" : ""}.`,
+      `<strong>Release.</strong> ${risk === 0 ? "Merge means release, quick to undo. The Harness Lead role reviews afterwards." : "Merge means release, except for the areas listed above, which a person reviews first."}`,
+      `<strong>Inform.</strong> Agents draft the release note${model === 2 ? ", demo video and handover note" : " and support briefing"}; definitions and rules are updated.`,
+      `<strong>Review.</strong> After ${model === 2 ? "the agreed acceptance period" : "30 to 60 days"}: keep, improve, widen or remove.`
+    ];
+    out.push({ key: "walk", title: "Walkthrough: one new feature, start to finish", html: `<ol class="walk">${steps.map(x => `<li><span>${x}</span></li>`).join("")}</ol>` });
+
+    const risks = [];
+    if (team === 0) risks.push("Most knowledge sits with very few people: write everything down and name a backup for each owner.");
+    if (team === 2) risks.push("Teams drifting apart: shared definitions and the weekly whole-product look matter most.");
+    if (ai === 0) risks.push("Trusting agents too much or too little early on: let the numbers decide, not the mood.");
+    if (code === 2) risks.push("Agents 'fixing' old behaviour nobody described: describe before you automate.");
+    if (model === 2) risks.push("Clients expect estimates and fixed dates; Sync does not answer this yet.");
+    if (risk === 2) risks.push("A queue forming at the point of no return: watch review capacity, not only speed.");
+    if (ai === 2) risks.push("Costs growing quietly: set budgets per lane.");
+    if (!risks.length) risks.push("Little friction expected. Watch for feature bloat: building is cheap, so be strict about what earns its place.");
+    out.push({ key: "risks", title: "Watch out for", html: `<ul class="risk">${risks.map(r => `<li>${r}</li>`).join("")}</ul>` });
+
+    return out;
+  }
+
+  let prev = {};
+  function render(user) {
+    DEFS.forEach(d => {
+      const tr = defs.querySelector(`.track[data-id="${d.id}"]`);
+      tr.querySelectorAll(".dot").forEach(b => {
+        const on = +b.dataset.i === s[d.id];
+        b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+      });
+      tr.querySelector(".fill").style.width = (s[d.id] * 33.33) + "%";
+      document.getElementById("v-" + d.id).textContent = d.levels[s[d.id]];
+    });
+    const isDefault = DEFS.every(d => s[d.id] === d.def);
+    document.getElementById("caseTitle").textContent = isDefault ? "Smartdoxx" : "Smartdoxx, adjusted";
+    document.getElementById("caseSub").textContent = isDefault ? "a small startup, our first real case" : "what changes if Smartdoxx were different";
+    document.getElementById("customNote").textContent = isDefault ? "Move a dot to see how Sync adapts." : "Changed from the Smartdoxx defaults. Highlighted sections changed with your last move.";
+    document.getElementById("profile").innerHTML = DEFS.map(d => `<span>${short[d.id][s[d.id]]}</span>`).join("");
+
+    const list = sections();
+    document.getElementById("outputs").innerHTML = list.map((o, i) =>
+      `<div class="out" id="o-${o.key}"><h3><small>${String(i + 1).padStart(2, "0")}</small>${o.title}</h3>${o.html}</div>`).join("");
+    if (user) list.forEach(o => {
+      if (prev[o.key] !== undefined && prev[o.key] !== o.html) {
+        const el = document.getElementById("o-" + o.key);
+        el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400);
+      }
+    });
+    prev = Object.fromEntries(list.map(o => [o.key, o.html]));
+  }
+  render(false);
+}
+</script>
+</body>
+</html>
