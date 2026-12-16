@@ -2,9 +2,9 @@
 // Change SITE.name to rename the framework everywhere.
 
 window.SITE = {
-  name: "Pilot",
-  nameNote: "working name",
-  tagline: "A way of working for teams where AI agents build and humans own the result.",
+  name: "Sync",
+  nameNote: "manifesto",
+  tagline: "Stay in sync without syncing. A way of working for teams where AI agents build and humans own the result.",
   version: "Draft 0.1 · December 2026"
 };
 

@@ -1,6 +1,8 @@
-# Manifesto
+# The Sync Manifesto
 
-A way of working for product teams where AI agents do most of the building and humans own direction, decisions and results. Working name: Pilot.
+Stay in sync without syncing. A way of working for product teams where AI agents do most of the building and humans own direction, decisions and results.
+
+Why "Sync": humans and AI work in sync, as one system, while review and improvement happen async, in parallel, so building never stops.
 
 This repository holds the website that explains the framework: the principles, how they depend on each other, the reference implementation, and a case explorer for testing the framework against real situations.
 
