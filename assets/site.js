@@ -2,9 +2,9 @@
 (function () {
   var S = window.SITE;
   var pages = [
-    ["index.html", "Overview"],
-    ["principles.html", "Principles"],
-    ["how-it-works.html", "How it works"],
+    ["index.html", "Manifesto"],
+    ["principles.html", "Map"],
+    ["how-it-works.html", "Playbook"],
     ["roles.html", "Roles"],
     ["cases.html", "Cases"],
     ["landscape.html", "Landscape"]
