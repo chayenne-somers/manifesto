@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · {name}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/latin-600.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div class="page-head wrap">
+    <div class="eyebrow">Reference implementation</div>
+    <h1>How a feature moves</h1>
+    <p>One concrete way to put the principles into practice. Every feature runs on its own short-lived branch with its own preview environment, which replaces shared dev and test stages.</p>
+  </div>
+
+  <section style="padding-top:16px">
+    <div class="wrap">
+      <div class="flow">
+        <div class="step human"><span class="badge">Human decides</span><div class="n">1</div><h3>Describe</h3><p>What, why, how success is measured, the definitions it uses and changes, a review date.</p><div class="who">Product Engineer + business</div></div>
+        <div class="step"><div class="n">2</div><h3>Build loop</h3><p>Agents build, test and fix until every check passes, including the undescribed-change check.</p><div class="who">Agents + specialist checks</div></div>
+        <div class="step human"><span class="badge">Human decides</span><div class="n">3</div><h3>Approve</h3><p>Checked in the feature's own preview. Again if its behaviour changes later.</p><div class="who">Product Engineer</div></div>
+        <div class="step"><div class="n">4</div><h3>Merge = release</h3><p>Straight to production, quick to undo. Irreversible areas get human review before this step.</p><div class="who">Harness Lead reviews after</div></div>
+        <div class="step"><div class="n">5</div><h3>Inform and update</h3><p>Users, support, help pages, sales. Definitions and agent rules updated.</p><div class="who">Agents draft, PE approves</div></div>
+        <div class="step human"><span class="badge">Human decides</span><div class="n">6</div><h3>Measure and review</h3><p>Usage and goal signals. Keep, improve, widen or remove.</p><div class="who">Product Engineer decides</div></div>
+      </div>
+      <div class="milestones"><div></div><div></div><div></div><div></div><div style="color:var(--t-delivery)">= Delivered</div><div style="color:var(--t-control)">= Closed</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Two endings</div>
+      <h2>Delivered, then closed</h2>
+      <div class="grid grid-2" style="margin-top:20px">
+        <div class="card">
+          <h3>Delivered: all four are true</h3>
+          <ol>
+            <li><strong>It works.</strong> Matches its description, passes every check, runs in production, quick to undo.</li>
+            <li><strong>Everyone affected knows.</strong> Users, support, help pages, sales and success.</li>
+            <li><strong>The system knows.</strong> Definitions, agent rules and the design library reflect the change.</li>
+            <li><strong>It is measurable.</strong> No measurement means not delivered.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Closed: the review is decided</h3>
+          <p>At the review date, the Product Engineer and business decide: keep, improve, widen or remove. Removing is a human decision; once made, it is a normal delivery.</p>
+          <p class="muted small">Rarely used but essential features (data export, account deletion, legal requirements) are never judged on usage alone. Measure how features are used, not what individual people do.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">No backlog, only decisions</div>
+      <h2>Two lanes</h2>
+      <p class="muted" style="max-width:720px">A bug is behaviour that differs from its description. Fixing it restores what was already approved, so it needs no new approval. If fixing it means deciding what is correct, it is a decision.</p>
+      <div class="lanes" style="margin-top:20px">
+        <div class="lane auto">
+          <h3>Autonomous lane: agents act now</h3>
+          <ul>
+            <li>Bugs where described behaviour is broken</li>
+            <li>Flaky or missing tests, performance</li>
+            <li>Dependency and security updates</li>
+            <li>Cleanup that keeps behaviour the same</li>
+            <li>Applying new rules to older code</li>
+          </ul>
+          <p class="muted small" style="margin-top:12px">Limits on volume and cost per day, a daily digest, and feature work always comes first.</p>
+        </div>
+        <div class="lane decide">
+          <h3>Decision lane: a human chooses</h3>
+          <ul>
+            <li>New features and new behaviour</li>
+            <li>Changes to definitions</li>
+            <li>Anything past the point of no return</li>
+            <li>"Bugs" that are really questions</li>
+            <li>Removing features</li>
+          </ul>
+          <p class="muted small" style="margin-top:12px">With no priority set, agents prepare features (plan, prototype, open questions) but do not ship them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Building blocks</div>
+      <h2>What makes it safe</h2>
+      <div class="grid grid-2" style="margin-top:20px">
+        <div class="card"><h3>The definitions doc</h3><p class="muted">The core business concepts and calculations, roughly 30 to 100 entries. Each comes with examples that run as tests. Every feature declares which definitions it uses and changes, so conflicts are spotted before anyone builds.</p></div>
+        <div class="card"><h3>The undescribed-change check</h3><p class="muted">Compares what a feature said it would change with what actually changed in behaviour. Every PR gets three lists: described and done, described but missing, done but not described.</p></div>
+        <div class="card"><h3>Specialist agents</h3><p class="muted">Security, privacy, performance, accessibility, design, cost, analytics. Quick checks before merge, deeper ones after. Only serious findings block. Each has a human owner.</p></div>
+        <div class="card"><h3>Working in parallel</h3><p class="muted">Agents keep branches up to date and solve merge conflicts. They alert a human only for conflicting definitions, duplicates or real dependencies. If behaviour changes while adapting, the feature is approved again.</p></div>
+        <div class="card"><h3>Feature size</h3><p class="muted">Can one person approve it in one preview? If not, it is several features, each useful on its own. Never halves.</p></div>
+        <div class="card"><h3>Deliberate control</h3><p class="muted">Every check starts as an experiment. Full review, then sampling, then spot audits, then automated only, as evidence allows. Tighten again when signals worsen.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

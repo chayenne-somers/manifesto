@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landscape · {name}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/latin-600.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div class="page-head wrap">
+    <div class="eyebrow">Landscape</div>
+    <h1>Where the human sits</h1>
+    <p>Many people are working on what comes after Agile. The clearest difference between the approaches is where they put the human. <span data-name></span> puts humans before the point of no return, and lets every other control earn its place.</p>
+  </div>
+
+  <section style="padding-top:16px">
+    <div class="wrap">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Approach</th><th>Where the human sits</th><th>Overlap with <span data-name></span></th><th>Main difference</th></tr></thead>
+          <tbody id="land"></tbody>
+        </table>
+      </div>
+      <p class="muted small" style="margin-top:16px">Based on public write-ups read in December 2026. A focused look, not an exhaustive survey.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">The angle</div>
+      <h2>What seems to be distinctive</h2>
+      <div class="grid grid-2" style="margin-top:20px">
+        <div class="card"><h3>The whole suite</h3><p class="muted">Most individual ideas exist somewhere. The combination, where each principle makes another one safe, does not seem to.</p></div>
+        <div class="card"><h3>Humans and AI interchangeable</h3><p class="muted">Designing tools and knowledge so either can take over the other's work. Rarely discussed elsewhere.</p></div>
+        <div class="card"><h3>Delivered to the business</h3><p class="muted">Delivery includes telling users and support, building in measurement, and removing features that do not earn their place.</p></div>
+        <div class="card"><h3>Control by evidence</h3><p class="muted">Review after merge by default, and every check loosened or tightened based on what it actually catches.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+  document.getElementById("land").innerHTML = LANDSCAPE.map(function (l) {
+    return "<tr><td><strong>" + l.name + "</strong><br><span class='muted small'>" + l.kind + "</span></td><td>" + l.human + "</td><td>" + l.overlap + "</td><td>" + l.differs + "</td></tr>";
+  }).join("");
+</script>
+</body>
+</html>

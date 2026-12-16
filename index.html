@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name}: a way of working for the AI era</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/latin-600.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">What comes after Agile</div>
+      <h1>Agents build.<br>Humans own the result.</h1>
+      <p class="lead"><span data-name></span> is a way of working for product teams where AI agents do most of the building, and people own direction, decisions and results. It keeps Agile's goals and replaces the assumptions that no longer hold.</p>
+      <div class="btn-row">
+        <a class="btn" href="principles.html">See the principles</a>
+        <a class="btn ghost" href="cases.html">Try it on a case</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Why now</div>
+      <h2>Building is no longer the bottleneck</h2>
+      <div class="grid grid-2" style="margin-top:24px">
+        <div class="card"><h3>Agile was built for slow, expensive code</h3><p class="muted">Sprints, user stories, estimates and daily standups exist because writing code took a long time and requirements kept changing.</p></div>
+        <div class="card"><h3>AI made building fast and cheap</h3><p class="muted">Agents build whole features in hours. The slowest part is now deciding what to build, checking it is right, and owning the outcome.</p></div>
+        <div class="card"><h3>The team is no longer only humans</h3><p class="muted">Agents do real work but carry no accountability. Agile has no place for that kind of worker.</p></div>
+        <div class="card"><h3>Activity now looks like progress</h3><p class="muted">Agents produce commits and pull requests at scale. None of it counts until a feature is delivered.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">The idea in brief</div>
+      <h2>Fourteen principles that work as one system</h2>
+      <p class="muted" style="max-width:720px">Most of these ideas exist somewhere on their own. The point is the whole suite: each principle makes another one safe. Review after merge only works because nothing changes that was not described. No backlog only works because a written description says what a bug is.</p>
+      <ol class="statements" id="statements" style="margin-top:24px"></ol>
+      <div class="btn-row"><a class="btn" href="principles.html">Explore how they connect</a></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">What makes it different</div>
+      <h2>Humans and AI can take over each other's work</h2>
+      <div class="grid grid-3" style="margin-top:24px">
+        <div class="card"><h3>If AI stops tomorrow</h3><p class="muted">Rules, descriptions and definitions are in open formats. People can continue, slower but without stopping. Another AI provider can pick up the same context.</p></div>
+        <div class="card"><h3>If a person leaves tomorrow</h3><p class="muted">Knowledge is written down, every owner has a named backup, and agents keep running. The system slows down instead of stopping.</p></div>
+        <div class="card"><h3>Tools that work for both</h3><p class="muted">Every tool has an interface for people and an API for agents. No human-only click tools, no black-box agent platforms.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">How it is built</div>
+      <h2>Three layers that change at different speeds</h2>
+      <div class="layers" style="margin-top:24px">
+        <div class="layer"><strong>Principles</strong><span class="muted">What must be true, whatever tools or roles you use. Test: would it still hold if AI were 10 times better?</span><span class="speed">Almost never changes</span></div>
+        <div class="layer"><strong>Guidance</strong><span class="muted">Practices described by the result they must achieve, not by a ceremony.</span><span class="speed">Changes slowly</span></div>
+        <div class="layer"><strong>Implementation</strong><span class="muted">Concrete roles, templates, agent rules and checks. Several can exist; this site describes the reference implementation.</span><span class="speed">Versioned, changes often</span></div>
+      </div>
+      <p class="muted small" style="margin-top:16px">Like Agile and Scrum: the principles are what you believe, an implementation is what you install.</p>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+  document.getElementById("statements").innerHTML = PRINCIPLES.map(function (p) {
+    return '<li><div><strong>' + p.title + '</strong><span class="muted">' + p.meaning.split(". ")[0] + '.</span></div></li>';
+  }).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Principles · {name}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/latin-600.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .map-shell { grid-template-columns: 1fr; }
+  .detail { position: static; }
+  .node text { font-size: 13.5px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head wrap">
+    <div class="eyebrow">Principles</div>
+    <h1>One suite, not a list</h1>
+    <p>Each principle relies on others to be safe. Click a principle to see what it relies on and what it makes possible. Lines run from a principle to the ones it relies on.</p>
+  </div>
+
+  <section style="padding-top:16px">
+    <div class="wrap map-shell">
+      <div>
+        <div class="map-box"><svg id="map" role="img" aria-label="Map of how the principles depend on each other"></svg></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Principle and practice</div>
+      <h2>Every principle has a concrete counterpart</h2>
+      <p class="muted" style="max-width:720px">The left column is the framework: what must be true. The right column is the reference implementation: one way to make it true. Other implementations can do it differently.</p>
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead><tr><th style="width:44%">Principle</th><th>Reference implementation</th></tr></thead>
+          <tbody id="pi"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  var order = ["delivery", "intent", "control", "system", "people"];
+  var W = 176, H = 46, colX = [16, 216, 416, 616, 816], top0 = 52, gapY = 92;
+  var pos = {};
+  order.forEach(function (t, ci) {
+    PRINCIPLES.filter(function (p) { return p.theme === t; }).forEach(function (p, ri) {
+      pos[p.id] = { x: colX[ci], y: top0 + ri * gapY, cx: colX[ci] + W / 2, cy: top0 + ri * gapY + H / 2 };
+    });
+  });
+  var maxRows = Math.max.apply(null, order.map(function (t) { return PRINCIPLES.filter(function (p) { return p.theme === t; }).length; }));
+  var vbH = top0 + (maxRows - 1) * gapY + H + 20;
+  var svg = document.getElementById("map");
+  svg.setAttribute("viewBox", "0 0 1008 " + vbH);
+
+  var out = "";
+  order.forEach(function (t, ci) {
+    out += '<text x="' + (colX[ci] + W / 2) + '" y="26" text-anchor="middle" style="font:700 12px Inter,sans-serif;letter-spacing:.1em;fill:' + THEMES[t].color + '">' + THEMES[t].label.toUpperCase() + "</text>";
+  });
+
+  function edgePath(a, b) {
+    var A = pos[a], B = pos[b];
+    var sx, sy, ex, ey, c1x, c2x;
+    if (Math.abs(A.x - B.x) < 1) {
+      sx = A.x + W; sy = A.cy; ex = B.x + W; ey = B.cy;
+      var bulge = 40 + Math.abs(A.cy - B.cy) * 0.15;
+      return "M" + sx + " " + sy + " C" + (sx + bulge) + " " + sy + " " + (ex + bulge) + " " + ey + " " + ex + " " + ey;
+    }
+    if (A.x < B.x) { sx = A.x + W; ex = B.x; } else { sx = A.x; ex = B.x + W; }
+    sy = A.cy; ey = B.cy;
+    var mid = (sx + ex) / 2;
+    c1x = mid; c2x = mid;
+    return "M" + sx + " " + sy + " C" + c1x + " " + sy + " " + c2x + " " + ey + " " + ex + " " + ey;
+  }
+
+  out += '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a968c"/></marker></defs>';
+  DEPENDENCIES.forEach(function (d, i) {
+    out += '<path class="edge" data-i="' + i + '" data-from="' + d.from + '" data-to="' + d.to + '" d="' + edgePath(d.from, d.to) + '" marker-end="url(#arr)"/>';
+  });
+
+  function wrap(text, max) {
+    var words = text.split(" "), lines = [""];
+    words.forEach(function (w) {
+      var l = lines[lines.length - 1];
+      if ((l + " " + w).trim().length > max) lines.push(w); else lines[lines.length - 1] = (l + " " + w).trim();
+    });
+    return lines;
+  }
+  PRINCIPLES.forEach(function (p) {
+    var P = pos[p.id], col = THEMES[p.theme].color;
+    var label = wrap(p.short, 20);
+    out += '<g class="node" data-id="' + p.id + '" tabindex="0" role="button" aria-label="' + p.title + '">' +
+      '<rect x="' + P.x + '" y="' + P.y + '" width="' + W + '" height="' + H + '" rx="10" style="stroke:' + col + '"/>' +
+      '<text x="' + (P.x + 12) + '" y="' + (P.cy + 4.5) + '"><tspan class="num" style="fill:' + col + '">' + p.id + "</tspan>  " + label.join(" ") + "</text></g>";
+  });
+  svg.innerHTML = out;
+
+  document.getElementById("legend").innerHTML = order.map(function (t) {
+    return '<span style="--c:' + THEMES[t].color + '">' + THEMES[t].label + "</span>";
+  }).join("");
+
+  var detail = document.getElementById("detail");
+  function select(id) {
+    var p = byId(id), col = THEMES[p.theme].color;
+    var relies = DEPENDENCIES.filter(function (d) { return d.from === id; });
+    var enables = DEPENDENCIES.filter(function (d) { return d.to === id; });
+    var linked = {}; linked[id] = 1;
+    relies.forEach(function (d) { linked[d.to] = 1; });
+    enables.forEach(function (d) { linked[d.from] = 1; });
+    svg.querySelectorAll(".node").forEach(function (n) {
+      var nid = +n.dataset.id;
+      n.classList.toggle("dim", !linked[nid]);
+      n.classList.toggle("sel", nid === id);
+    });
+    svg.querySelectorAll(".edge").forEach(function (e) {
+      var hot = +e.dataset.from === id || +e.dataset.to === id;
+      e.classList.toggle("hot", hot);
+      e.classList.toggle("dim", !hot);
+    });
+    function li(list, key) {
+      if (!list.length) return '<p class="muted small">None in the current map.</p>';
+      return "<ul>" + list.map(function (d) { var q = byId(d[key]); return '<li><strong>' + q.id + ". " + q.short + "</strong>: " + d.why + "</li>"; }).join("") + "</ul>";
+    }
+    detail.innerHTML =
+      '<span class="theme-pill" style="background:' + col + '">' + THEMES[p.theme].label + " · " + p.id + "</span>" +
+      "<h3>" + p.title + "</h3><p>" + p.meaning + "</p>" +
+      "<dl><dt>Relies on</dt><dd>" + li(relies, "to") + "</dd>" +
+      "<dt>Makes possible</dt><dd>" + li(enables, "from") + "</dd>" +
+      "<dt>In the reference implementation</dt><dd>" + p.implementation + "</dd></dl>";
+    history.replaceState(null, "", "#p" + id);
+  }
+  svg.addEventListener("click", function (e) {
+    var g = e.target.closest(".node"); if (g) select(+g.dataset.id);
+  });
+  svg.addEventListener("keydown", function (e) {
+    var g = e.target.closest(".node"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(+g.dataset.id); }
+  });
+  var m = location.hash.match(/^#p(\d+)/);
+  select(m ? +m[1] : 6);
+
+  document.getElementById("pi").innerHTML = PRINCIPLES.map(function (p) {
+    return '<tr><td><span class="dot" style="background:' + THEMES[p.theme].color + '"></span><strong>' + p.id + ". " + p.title + "</strong></td><td>" + p.implementation + "</td></tr>";
+  }).join("");
+})();
+</script>
+</body>
+</html>
