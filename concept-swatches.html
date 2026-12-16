@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync palette board</title>
+<meta name="claude:search" content="A palette board for the Sync Manifesto: four light backgrounds (white, warm white, light grey, light beige) each paired with three colour schemes built from midnight blue, deep teal and an ochre accent, shown as proportion bars and small text samples.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#151515;font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{max-width:1240px;margin:0 auto;padding:34px 24px 6px}
+h1{font:900 32px/1.05 "Inter Tight";letter-spacing:-.03em;margin:0 0 6px}
+header p{margin:0;color:#55534d;max-width:780px}
+.table{max-width:1240px;margin:0 auto;padding:18px 24px 48px;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:12px}
+.colhead{font:700 13px Inter;padding:6px 4px}
+.colhead span{display:block;font:400 12px Inter;color:#6b6962}
+.rowhead{font:700 13px Inter;padding:14px 4px;border:1px solid #e4e2dc;border-radius:10px;display:flex;flex-direction:column;justify-content:center}
+.rowhead span{font:400 12px Inter;color:#6b6962}
+.tile{border-radius:10px;padding:16px 18px;border:1px solid rgba(0,0,0,.08)}
+.bar{display:flex;height:22px;border-radius:5px;overflow:hidden;margin-bottom:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.tile h3{font:900 26px/1 "Inter Tight";letter-spacing:-.03em;text-transform:uppercase;margin:0 0 8px}
+.tile p{margin:0 0 10px;font-size:13.5px;line-height:1.5}
+.tile .btn{display:inline-block;font:600 12.5px Inter;padding:7px 12px;border-radius:7px;margin-right:8px}
+.tile .link{font:600 12.5px Inter;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.tile .num{font:900 18px "Inter Tight";margin-right:6px}
+@media(max-width:860px){.table{grid-template-columns:1fr}.colhead.blank,.colhead{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Palette board</h1>
+  <p>Rows are light backgrounds; columns are colour schemes. Each bar shows the rough proportions: about 60% background, 30% main colours, 10% ochre accent. The sample text shows how each combination reads.</p>
+</header>
+<div class="table" id="t"></div>
+<script>
+{
+  const C = { midnight:"#1B2650", teal:"#0E5E63", ochre:"#C98B2B", ochreText:"#9E6A14" };
+  const bgs = [
+    { name:"Pure white", hex:"#FFFFFF" },
+    { name:"Warm white", hex:"#FDFBF6" },
+    { name:"Light grey", hex:"#F2F2EF" },
+    { name:"Light beige", hex:"#F5EFE4" }
+  ];
+  const schemes = [
+    { name:"A · Midnight leads", sub:"Midnight text and titles, teal secondary, ochre accent",
+      title:C.midnight, text:C.midnight, second:C.teal, bar:[[C.midnight,22],[C.teal,10]] },
+    { name:"B · Teal leads", sub:"Teal titles, midnight text, ochre accent",
+      title:C.teal, text:C.midnight, second:C.teal, bar:[[C.teal,20],[C.midnight,12]] },
+    { name:"C · Midnight and ochre only", sub:"One main colour, grey for quiet text, ochre accent",
+      title:C.midnight, text:"#2a2d38", second:"#6b6e78", bar:[[C.midnight,26],["#6b6e78",6]] }
+  ];
+  let html = '<div class="colhead blank"></div>' + schemes.map(s => `<div class="colhead">${s.name}<span>${s.sub}</span></div>`).join("");
+  bgs.forEach(bg => {
+    html += `<div class="rowhead">${bg.name}<span>${bg.hex}</span></div>`;
+    schemes.forEach(s => {
+      const bar = `<i style="flex:60;background:${bg.hex}"></i>` + s.bar.map(([c,f]) => `<i style="flex:${f};background:${c}"></i>`).join("") + `<i style="flex:8;background:${C.ochre}"></i>`;
+      html += `<div class="tile" style="background:${bg.hex}">
+        <div class="bar">${bar}</div>
+        <h3 style="color:${s.title}">Stay in sync</h3>
+        <p style="color:${s.text}"><span class="num" style="color:${C.ochreText}">06</span>Agents build freely; humans check before the point of no return. <span style="color:${s.second}">Every lesson becomes a rule.</span></p>
+        <span class="btn" style="background:${s.title};color:${bg.hex}">Read the manifesto</span><span class="link" style="color:${s.text};text-decoration-color:${C.ochre}">Try a case</span>
+      </div>`;
+    });
+  });
+  document.getElementById("t").innerHTML = html;
+}
+</script>
+</body>
+</html>
