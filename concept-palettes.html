@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync colour studies</title>
+<meta name="claude:search" content="Colour studies for the Sync Manifesto: six small broadsheet mock-ups side by side, each combining deep teal, ochre and midnight blue in a different way, including two dark editions. Used to compare palettes before choosing one.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ecebe7;color:#151515;font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{max-width:1240px;margin:0 auto;padding:36px 24px 8px}
+header h1{font:900 34px/1.05 "Inter Tight";letter-spacing:-.03em;margin:0 0 8px}
+header p{margin:0;color:#55534d;max-width:760px}
+.swatches{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#3d3b36}
+.sw i{width:26px;height:26px;border-radius:6px;display:block}
+.grid{max-width:1240px;margin:0 auto;padding:20px 24px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px}
+.study{border-radius:6px;padding:14px;background:var(--desk);background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.2px);background-size:18px 18px}
+.label{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;font:600 13px Inter;color:var(--labelc)}
+.label span{font:400 12px Inter;opacity:.8}
+.sheet{background:var(--paper);color:var(--ink);padding:22px 26px 20px;box-shadow:0 12px 30px -16px rgba(0,0,0,.35);position:relative}
+.mast{display:flex;justify-content:space-between;font:600 9.5px Inter;letter-spacing:.06em;padding-bottom:6px;border-bottom:3px double var(--ink);opacity:.9}
+.mast b{color:var(--sigtext)}
+.title{font:900 44px/.88 "Inter Tight";letter-spacing:-.045em;text-transform:uppercase;margin:14px 0 0}
+.title span{display:block}
+.title .a{color:var(--accent)}
+.stamp{position:absolute;right:20px;top:134px;width:60px;height:60px;border:1.5px solid var(--sigtext);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--sigtext);font:800 7.5px/1.15 "Inter Tight";letter-spacing:.08em;transform:rotate(-12deg)}
+svg{display:block;width:100%;height:54px;margin:8px 0 4px}
+.row{display:grid;grid-template-columns:38px 1fr;gap:10px;border-top:1px solid var(--ink);padding-top:10px;margin-top:4px}
+.row .n{font:900 22px/1 "Inter Tight";color:var(--sigtext)}
+.row h3{font:800 15px/1.2 "Inter Tight";margin:0 0 4px}
+.row p{margin:0;font:italic 400 13px/1.4 Newsreader,serif;opacity:.8}
+.note{margin:10px 4px 0;font-size:12.5px;color:var(--labelc);opacity:.9}
+</style>
+</head>
+<body>
+<header>
+  <h1>Colour studies</h1>
+  <p>Deep teal and ochre (Claude's favourites) and midnight blue (ChatGPT's), combined six ways on the broadsheet design. In each study the dark wave is the human line and the coloured wave is the AI line.</p>
+  <div class="swatches">
+    <span class="sw"><i style="background:#0E5E63"></i>Deep teal #0E5E63</span>
+    <span class="sw"><i style="background:#C98B2B"></i>Ochre #C98B2B</span>
+    <span class="sw"><i style="background:#1B2650"></i>Midnight blue #1B2650</span>
+  </div>
+</header>
+<main class="grid" id="grid"></main>
+<script>
+{
+  const studies = [
+    { name: "1 · Teal and ochre", sub: "Claude's pair", note: "Warm and calm. Teal carries the title, ochre is the signal.",
+      desk:"#e3e6e4", dot:"#c6ccc9", paper:"#fffefb", ink:"#12302f", accent:"#0E5E63", signal:"#C98B2B", sigtext:"#a86f12", labelc:"#2d3b3a" },
+    { name: "2 · Midnight and ochre", sub: "Classic and bright", note: "Most like ink and gold leaf: serious, with a warm spark.",
+      desk:"#e4e4e8", dot:"#c8c8d2", paper:"#fffefb", ink:"#141a33", accent:"#1B2650", signal:"#C98B2B", sigtext:"#a86f12", labelc:"#2c3048" },
+    { name: "3 · Midnight and teal", sub: "Cool and technical", note: "Calm and precise; reads more 'AI' and less like print.",
+      desk:"#e2e6e8", dot:"#c3ccd0", paper:"#fdfefe", ink:"#141a33", accent:"#1B2650", signal:"#0E5E63", sigtext:"#0E5E63", labelc:"#28343c" },
+    { name: "4 · All three", sub: "Midnight ink, teal title, ochre signal", note: "The richest mix: each colour has one job.",
+      desk:"#e6e5e1", dot:"#cbc8c0", paper:"#fffefb", ink:"#141a33", accent:"#0E5E63", signal:"#C98B2B", sigtext:"#a86f12", labelc:"#33312c" },
+    { name: "5 · Night edition", sub: "Midnight paper", note: "A dark manifesto: ochre and teal glow on midnight.",
+      desk:"#0b1022", dot:"#1f2847", paper:"#161f3d", ink:"#f3eee2", accent:"#e0a64a", signal:"#3fa7a3", sigtext:"#e0a64a", labelc:"#c9cde0" },
+    { name: "6 · Teal edition", sub: "Teal paper", note: "Bold and distinctive; ochre on teal feels like a poster.",
+      desk:"#e3e6e4", dot:"#c6ccc9", paper:"#0E4F53", ink:"#f7f2e7", accent:"#e3a64a", signal:"#e3a64a", sigtext:"#e3a64a", labelc:"#2d3b3a" }
+  ];
+  const wave = (w, h, phase) => {
+    let d = "";
+    for (let x = 0; x <= w; x += 4) {
+      const env = Math.sin(Math.PI * x / w);
+      const y = h / 2 + Math.sin(x * 0.03 + phase) * 17 * (0.35 + 0.65 * env);
+      d += (x ? "L" : "M") + x + " " + y.toFixed(1);
+    }
+    return d;
+  };
+  document.getElementById("grid").innerHTML = studies.map(s => {
+    const vars = `--desk:${s.desk};--dot:${s.dot};--paper:${s.paper};--ink:${s.ink};--accent:${s.accent};--signal:${s.signal};--sigtext:${s.sigtext};--labelc:${s.labelc}`;
+    return `<section class="study" style="${vars}">
+      <div class="label">${s.name}<span>${s.sub}</span></div>
+      <div class="sheet">
+        <div class="mast"><span>No. 0.1 · December 2026</span><span>For teams of <b>humans and AI</b></span></div>
+        <div class="title"><span>Stay in sync</span><span class="a">without</span><span>syncing.</span></div>
+        <div class="stamp">DRAFT<br>0.1<br>OPEN FOR<br>SIGNATURES</div>
+        <svg viewBox="0 0 400 54" preserveAspectRatio="none"><path d="${wave(400,54,0)}" fill="none" stroke="${s.ink}" stroke-width="2"/><path d="${wave(400,54,0.9)}" fill="none" stroke="${s.signal}" stroke-width="2"/></svg>
+        <div class="row"><span class="n">06</span><div><h3>Agents build freely; humans check before the point of no return.</h3><p>Human checks sit right before what cannot be undone.</p></div></div>
+      </div>
+      <p class="note">${s.note}</p>
+    </section>`;
+  }).join("");
+}
+</script>
+</body>
+</html>
