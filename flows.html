@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flows · {name}</title>
-<meta name="claude:search" content="A complete worked flow for the Sync Manifesto: how the Frenemy Zone game team builds a new feature with AI agents, from request to review. A main line of steps shows who does what, human in dark and AI in ochre, where work waits for a person, and dashed side branches for work that runs in parallel. Clicking a step highlights its short explanation in a side panel.">
+<meta name="claude:search" content="Complete worked flows for the Sync Manifesto: how the Frenemy Zone game team works with AI agents, shown as loops that run in parallel (product building, design, tech and product harness, and an autonomous lane), with each loop opening into its step-by-step flow. A main line of steps shows who does what, human in dark and AI in ochre, where work waits for a person, and dashed side branches for work that runs in parallel. Clicking a step highlights its short explanation in a side panel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <style>
@@ -65,6 +65,32 @@
 .pi p i{font-style:italic;font-family:var(--note);font-size:15.5px;color:var(--ink-2)}
 .pi small{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre-text);margin-top:4px}
 .pi .chg{display:block;font-size:13px;color:var(--teal);margin-top:4px}
+.loops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:10px 18px;align-items:center;margin:26px 0 6px}
+.lcol{display:grid;gap:22px}
+.loop{width:100%;appearance:none;background:none;border:0;padding:6px;cursor:pointer;font:inherit;color:inherit;display:grid;justify-items:center;gap:8px;border-radius:14px}
+.loop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ring{position:relative;width:min(100%,176px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;text-align:center;padding:20px;transition:border-color .2s,box-shadow .2s}
+.loop.big .ring{width:min(100%,330px);border-width:2.5px;padding:46px}
+.loop:hover .ring{border-color:var(--ink-3)}
+.loop[aria-pressed=true] .ring{border-color:var(--teal);box-shadow:0 0 0 5px var(--teal-soft)}
+.orbit{position:absolute;inset:-2px;border-radius:50%;animation:spin var(--sp) linear infinite;pointer-events:none}
+.orbit i{position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--paper)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring b{display:block;font:800 17px/1.15 "Inter Tight";color:var(--teal)}
+.loop.big .ring b{font-size:24px}
+.ring small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.35}
+.ring em{display:block;font:italic 400 13.5px var(--note);color:var(--ochre-text);margin-top:4px}
+.ph{position:absolute;font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);background:var(--paper);padding:2px 6px;border-radius:99px}
+.ph.t{top:-11px;left:50%;transform:translateX(-50%)}.ph.r{right:-26px;top:50%;transform:translateY(-50%)}.ph.b{bottom:-11px;left:50%;transform:translateX(-50%)}.ph.l{left:-26px;top:50%;transform:translateY(-50%)}
+.lcap{font-size:12.5px;color:var(--ink-3);text-align:center;max-width:200px}
+.ovnote{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;font-size:13.5px;color:var(--ink-2);margin:4px 0 0}
+@media(max-width:860px){.loops{grid-template-columns:repeat(2,minmax(0,1fr))}.lcol{display:contents}.lmid{grid-column:1/-1;order:-1}.loop.big .ring{width:min(100%,280px)}.ph.r{right:-10px}.ph.l{left:-10px}}
+.fsec{margin-top:40px}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:3px double var(--ink)}
+.fhead h2{font:900 clamp(24px,3vw,32px)/1.05 "Inter Tight";letter-spacing:-.03em;margin:0;color:var(--teal)}
+.fhead span{font:italic 400 15px var(--note);color:var(--ink-3)}
+.fsec .stats{margin:10px 0 18px}
+.pgroup{font:800 12px "Inter Tight";letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin:14px 8px 2px}
 .rules2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);margin-top:36px}
 .rules2 div{padding:14px 20px 14px 0;border-bottom:1px solid var(--line)}
 .rules2 b{display:block;font:800 16px "Inter Tight";color:var(--teal);margin-bottom:4px}
@@ -76,7 +102,7 @@
 <main>
   <div class="page-head wrap">
     <div class="eyebrow">Flows · a complete case</div>
-    <h1 id="ftitle"></h1>
+    <h1 id="ftitle">How Frenemy Zone works</h1>
     <p class="ctx" id="fctx"></p>
   </div>
 
@@ -90,10 +116,11 @@
         <span><i class="sw-exc"></i>Only when something goes wrong</span>
         <span><i class="sw-chg">New</i>Added or changed for Sync</span>
       </div>
-      <div class="stats" id="stats"></div>
+      <div class="loops" id="loops" role="group" aria-label="Loops"></div>
+      <p class="ovnote"><span>Each loop runs at its own pace. Click one to see its flow.</span><span>Harness loops look at work after it ships and feed rules back in.</span></p>
 
       <div class="layout">
-        <div class="fl" id="flow"></div>
+        <div id="flows"></div>
         <aside class="panel none" id="panel" aria-label="Step explanations">
           <h2>What happens</h2>
           <ol id="plist"></ol>
@@ -108,16 +135,28 @@
 <script src="assets/site.js"></script>
 <script>
 {
-  const F = FLOWS[0];
-  document.getElementById("ftitle").textContent = F.title;
-  document.getElementById("fctx").textContent = F.context;
+  const S = FRENEMY;
+  document.getElementById("fctx").textContent = S.context;
+  const esc = x => String(x);
 
-  const items = [];
-  F.steps.forEach(s => {
-    items.push(Object.assign({ key: s.id, main: true }, s));
-    (s.side || []).forEach((x, i) => items.push(Object.assign({ key: s.id + "-" + i, main: false, parent: s.id }, x)));
-  });
+  // Overview of loops
+  const ringHtml = L => {
+    const dots = L.main
+      ? `<span class="orbit" style="--sp:${L.speed}s"><i style="--c:var(--ink)"></i></span><span class="orbit" style="--sp:${Math.round(L.speed * 0.55)}s;animation-direction:normal"><i style="--c:var(--ochre)"></i></span>`
+      : `<span class="orbit" style="--sp:${L.speed}s"><i style="--c:${L.actor === "ai" ? "var(--ochre)" : "var(--ink)"}"></i></span>`;
+    const phases = L.phases ? `<span class="ph t">${L.phases[0]}</span><span class="ph r">${L.phases[1]}</span><span class="ph b">${L.phases[2]}</span><span class="ph l">${L.phases[3]}</span>` : "";
+    return `<button type="button" class="loop${L.main ? " big" : ""}" data-l="${L.id}" aria-pressed="false">
+      <span class="ring">${dots}${phases}<span><b>${L.name}</b><small>${L.who}</small><em>${L.cadence}</em></span></span>
+      ${L.main ? "" : `<span class="lcap">${L.actor === "ai" ? "Runs on its own; people read the digest" : "Async: looks at work after it ships"}</span>`}
+    </button>`;
+  };
+  const byId = id => S.loops.find(l => l.id === id);
+  document.getElementById("loops").innerHTML =
+    `<div class="lcol">${ringHtml(byId("design"))}${ringHtml(byId("tech"))}</div>` +
+    `<div class="lmid">${ringHtml(byId("building"))}</div>` +
+    `<div class="lcol">${ringHtml(byId("product"))}${ringHtml(byId("auto"))}</div>`;
 
+  // Flow rendering
   const tagHtml = it => {
     const t = [];
     if (it.gate) t.push('<span class="tag gate">Waits for a person</span>');
@@ -133,43 +172,58 @@
       <p class="exp">${sentence(it)}${it.change ? `<br><span style="color:var(--teal)">${it.change}</span>` : ""}</p>
     </button>`;
 
-  document.getElementById("flow").innerHTML = F.steps.map(s => {
-    const side = s.side || [];
-    const onlyExc = side.length && side.every(x => x.kind === "exception");
-    return `<div class="frow">
-      <div><div class="node ${s.actor}"></div></div>
-      <div>${card(items.find(i => i.key === s.id))}</div>
-      ${side.length ? `<div class="side${onlyExc ? " exc-only" : ""}">${side.map((x, i) => card(items.find(it => it.key === s.id + "-" + i))).join("")}</div>` : "<div></div>"}
-    </div>`;
-  }).join("");
-
-  document.getElementById("plist").innerHTML = items.map(it => `<li class="pi${it.main ? "" : " sub"}" data-k="${it.key}">
-      <i class="ad ${it.actor}"></i>
-      <div><p>${sentence(it)}</p>${it.gate ? "<small>Work waits here</small>" : ""}${it.kind === "async" ? "<small>Async, nothing waits for it</small>" : ""}${it.kind === "exception" ? "<small>Only when something goes wrong</small>" : ""}${it.change ? `<span class="chg">${it.change}</span>` : ""}</div>
-    </li>`).join("");
-
-  const mainCount = F.steps.length;
-  const gates = F.steps.filter(s => s.gate).length;
-  const ai = F.steps.filter(s => s.actor === "ai").length;
-  const asyncs = items.filter(i => i.kind === "async").length;
-  document.getElementById("stats").innerHTML =
-    `<span><b>${mainCount}</b>steps on the main line</span><span><b>${ai}</b>done by AI</span><span><b>${gates}</b>where work waits for a person</span><span><b>${asyncs}</b>async, running alongside</span>`;
-
-  document.getElementById("rules").innerHTML = F.rules.map(r => `<div><b>${r[0]}</b><p>${r[1]}</p></div>`).join("");
-
   const panel = document.getElementById("panel");
-  function select(k, fromPanel) {
-    document.querySelectorAll(".card").forEach(c => {
-      const on = c.dataset.k === k; c.classList.toggle("sel", on); c.setAttribute("aria-pressed", String(on));
+  function show(loopId) {
+    const L = byId(loopId);
+    document.querySelectorAll(".loop").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === loopId)));
+    let flowsHtml = "", panelHtml = "";
+    L.flows.forEach(fid => {
+      const F = S.flows[fid], items = [];
+      F.steps.forEach(st => {
+        items.push(Object.assign({ key: fid + "-" + st.id, main: true }, st));
+        (st.side || []).forEach((x, i) => items.push(Object.assign({ key: fid + "-" + st.id + "-" + i, main: false }, x)));
+      });
+      const find = k => items.find(it => it.key === k);
+      const ai = F.steps.filter(x => x.actor === "ai").length, gates = F.steps.filter(x => x.gate).length;
+      const asyncs = items.filter(x => x.kind === "async").length;
+      flowsHtml += `<section class="fsec"><div class="fhead"><h2>${F.title}</h2><span>${F.sub}</span></div>
+        <div class="stats"><span><b>${F.steps.length}</b>steps</span><span><b>${ai}</b>by AI</span><span><b>${gates}</b>wait for a person</span>${asyncs ? `<span><b>${asyncs}</b>async</span>` : ""}</div>
+        <div class="fl">${F.steps.map(st => {
+          const side = st.side || [];
+          const onlyExc = side.length && side.every(x => x.kind === "exception");
+          return `<div class="frow"><div><div class="node ${st.actor}"></div></div>
+            <div>${card(find(fid + "-" + st.id))}</div>
+            ${side.length ? `<div class="side${onlyExc ? " exc-only" : ""}">${side.map((x, i) => card(find(fid + "-" + st.id + "-" + i))).join("")}</div>` : "<div></div>"}</div>`;
+        }).join("")}</div></section>`;
+      panelHtml += (L.flows.length > 1 ? `<li class="pgroup">${F.title}</li>` : "") + items.map(it => `<li class="pi${it.main ? "" : " sub"}" data-k="${it.key}">
+          <i class="ad ${it.actor}"></i>
+          <div><p>${sentence(it)}</p>${it.gate ? "<small>Work waits here</small>" : ""}${it.kind === "async" ? "<small>Async, nothing waits for it</small>" : ""}${it.kind === "exception" ? "<small>Only when something goes wrong</small>" : ""}${it.change ? `<span class="chg">${it.change}</span>` : ""}</div>
+        </li>`).join("");
     });
+    document.getElementById("flows").innerHTML = flowsHtml;
+    document.getElementById("plist").innerHTML = panelHtml;
+    panel.classList.add("none");
+    panel.scrollTop = 0;
+    history.replaceState(null, "", "#" + loopId);
+  }
+  function select(k, fromPanel) {
+    document.querySelectorAll(".card").forEach(c => { const on = c.dataset.k === k; c.classList.toggle("sel", on); c.setAttribute("aria-pressed", String(on)); });
     document.querySelectorAll(".pi").forEach(p => p.classList.toggle("sel", p.dataset.k === k));
     panel.classList.remove("none");
-    const pi = panel.querySelector(`.pi[data-k="${k}"]`);
-    if (pi && !fromPanel) pi.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    if (fromPanel) document.querySelector(`.card[data-k="${k}"]`).scrollIntoView({ block: "center", behavior: "smooth" });
+    const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (fromPanel) document.querySelector(`.card[data-k="${k}"]`).scrollIntoView({ block: "center", behavior: smooth });
+    else { const pi = panel.querySelector(`.pi[data-k="${k}"]`); if (pi) pi.scrollIntoView({ block: "nearest", behavior: smooth }); }
   }
-  document.getElementById("flow").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) select(c.dataset.k, false); });
+  document.getElementById("loops").addEventListener("click", e => {
+    const b = e.target.closest(".loop"); if (!b) return;
+    show(b.dataset.l);
+    document.getElementById("flows").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  document.getElementById("flows").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) select(c.dataset.k, false); });
   panel.addEventListener("click", e => { const p = e.target.closest(".pi"); if (p) select(p.dataset.k, true); });
+  document.getElementById("rules").innerHTML = S.rules.map(r => `<div><b>${r[0]}</b><p>${r[1]}</p></div>`).join("");
+  const start = location.hash.slice(1);
+  show(S.loops.some(l => l.id === start) ? start : "building");
 }
 </script>
 </body>
