@@ -6,6 +6,7 @@
     ["principles.html", "Map"],
     ["agile.html", "vs Agile"],
     ["how-it-works.html", "Playbook"],
+    ["flows.html", "Flows"],
     ["roles.html", "Roles"],
     ["cases.html", "Cases"],
     ["landscape.html", "Landscape"]

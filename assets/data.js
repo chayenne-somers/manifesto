@@ -57,10 +57,10 @@ window.PRINCIPLES = [
     title: "Build a self-sustaining system under human control.",
     meaning: "The system keeps working, fixing and improving at full AI speed. Humans steer direction, not every step.",
     implementation: "The autonomous lane with limits on volume and cost, and a daily digest." },
-  { id: 11, theme: "system", short: "No backlog",
-    title: "No backlog, only decisions.",
-    meaning: "If fixing is cheaper than discussing, fix it now. Only choices wait for a human; nothing waits for 'later'.",
-    implementation: "Bugs are fixed, not filed; ideas nobody picks up within a set time are dropped; agents prepare unprioritised features." },
+  { id: 11, theme: "system", short: "Only decided work waits",
+    title: "No wish lists. Only work that will be picked up.",
+    meaning: "If fixing is cheaper than discussing, fix it now. The queue holds only work that has been decided and will be picked up, in priority order. Ideas that are not decided do not wait in a list. The goal is a queue so short it barely exists.",
+    implementation: "A short queue of decided features in priority order; bugs are fixed, not filed; undecided ideas are dropped after a set time; agents prepare features nobody has prioritised yet." },
   { id: 12, theme: "system", short: "Interchangeable",
     title: "Humans and AI can take over each other's work.",
     meaning: "Every tool works for both. If AI stops, people continue; if a person leaves, AI and the team continue. The system slows down instead of stopping.",
@@ -83,7 +83,7 @@ window.DEPENDENCIES = [
   { from: 6, to: 14, why: "How much is checked before the point of no return is decided by evidence." },
   { from: 11, to: 4, why: "A bug is behaviour that differs from its description, so agents can fix without asking." },
   { from: 11, to: 7, why: "Autonomous fixes still pass every check." },
-  { from: 10, to: 11, why: "The system keeps running because work never waits in a backlog." },
+  { from: 10, to: 11, why: "The system keeps running because only decided work waits, and never for long." },
   { from: 10, to: 9, why: "The system improves itself because every lesson becomes a rule." },
   { from: 10, to: 6, why: "Humans stay in control by guarding the point of no return." },
   { from: 1, to: 4, why: "Delivered means it matches its description." },
@@ -324,7 +324,7 @@ window.SCRUM = [
   { name: "Story points and velocity", status: "scratch", why: "Measures effort, which is no longer the bottleneck.", sync: "Finished features in production, and whether they reached their goal." },
   { name: "Sprint planning", status: "scratch", why: "Batches decisions into one meeting every few weeks.", sync: "Humans set priority as decisions arise; agents prepare plans and prototypes in advance." },
   { name: "Daily standup", status: "scratch", why: "Status can be reported automatically.", sync: "A daily digest written by agents. People meet only to decide." },
-  { name: "Product backlog and grooming", status: "scratch", why: "Triage costs more than fixing; long lists hide known problems.", sync: "No backlog, only decisions. Fixes go straight to the autonomous lane." },
+  { name: "Product backlog and grooming", status: "change", why: "Becomes a list of everything anyone might want someday. Grooming it costs more than doing the work, and long lists hide known problems.", sync: "A short queue of decided work that will be picked up, in priority order. Undecided ideas do not wait in it, and fixes skip it entirely." },
   { name: "Scrum Master", status: "scratch", why: "A light, self-running process needs no guardian.", sync: "Leads own parts of the machine and improve it." },
   { name: "Shared dev, test and acceptance stages", status: "scratch", why: "Never quite like production; acceptance becomes a queue.", sync: "A preview environment per feature, checked and approved there." },
   { name: "Sprint review and demo", status: "change", why: "Feedback waits for the end of the sprint.", sync: "Approval in each feature's own preview, the moment it is ready." },
@@ -340,4 +340,80 @@ window.NEW_IN_SYNC = [
   { title: "Humans and AI can take over each other's work", text: "Agile assumed a team of humans. Sync designs tools and knowledge so either can continue when the other stops.", ref: 12 },
   { title: "Control deliberately", text: "Every check is an experiment that has to prove its worth, and is loosened or tightened based on evidence.", ref: 14 },
   { title: "Exactly one human owner", text: "Agile shares ownership across the team. Sync gives everything one named person, with the authority to change it.", ref: 8 }
+];
+
+// Complete flows: concrete journeys from request to review.
+// actor: "human" | "ai" | "both"; gate: work waits here for a person.
+// side items: kind "async" (runs in parallel, nothing waits) or "exception" (only when something goes wrong).
+// change: how this step differs from the team's earlier way of working.
+window.FLOWS = [
+  {
+    id: "frenemy-feature",
+    title: "Frenemy Zone: a new feature, from request to review",
+    context: "Frenemy Zone is a browser card game built by a small team with AI agents. Everyone on the team is a Product Engineer; some of them also own one of the three harnesses (product, design or tech), the rules the agents work by.",
+    steps: [
+      { id: "request", actor: "human", who: "Any Product Engineer", title: "Brings a request",
+        does: "has an idea, a feature or a bug and runs /intake", result: "an intake conversation starts" },
+      { id: "intake", actor: "ai", who: "Intake agent", title: "Writes the feature description",
+        does: "reads the game spec, the three harnesses and the definitions doc, then asks up to five questions",
+        result: "a description with goal, done-when, success measure, definitions used and changed, release note and size",
+        change: "Now includes a success measure and the definitions it uses and changes." },
+      { id: "approve-desc", actor: "human", gate: true, who: "The same Product Engineer", title: "Answers and approves",
+        does: "answers the questions, sets the priority and approves the description",
+        result: "a ready issue in the queue: decided work that will be picked up" },
+      { id: "start", actor: "ai", who: "Build starter", title: "Picks up the top of the queue",
+        does: "claims the highest-priority ready issue when a Product Engineer runs /build",
+        result: "one build session for this issue",
+        side: [
+          { kind: "async", actor: "ai", who: "Build starter, every hour", title: "Keeps the queue moving",
+            does: "starts the next ready issue by itself when there is room", result: "nothing decided waits long" }
+        ] },
+      { id: "build", actor: "ai", who: "Builder", title: "Builds the feature",
+        does: "plans, designs missing screens in Paper (marked unverified), writes code and tests, and splits larger features over subagents",
+        result: "a pull request with its own preview of the game",
+        change: "New: every pull request gets its own preview." },
+      { id: "checks", actor: "ai", who: "Checks and four reviewers, at the same time", title: "Checks every change",
+        does: "runs the automated checks, the definition examples as tests, the undescribed-change check, and the tech, design, product and QA reviewers",
+        result: "a pass, or findings that go back to the builder, at most three rounds",
+        change: "New: definition examples as tests and the undescribed-change check.",
+        side: [
+          { kind: "async", actor: "ai", who: "QA reviewer", title: "Adds suggestions",
+            does: "notes up to three improvement ideas while testing", result: "ideas for /triage; a Product Engineer decides, undecided ones are dropped after a set time" },
+          { kind: "exception", actor: "human", who: "Owner of that harness", title: "Steps in when still blocked",
+            does: "decides when a reviewer still blocks after three rounds", result: "a decision, and usually a new rule so it does not happen again" }
+        ] },
+      { id: "approve-preview", actor: "human", gate: true, who: "The Product Engineer who asked", title: "Approves in the preview",
+        does: "plays the feature in its preview and checks it does what the description says; a functional check, not a code review",
+        result: "approved, or back to the builder with what is missing",
+        change: "New: the requester approves the working feature before it goes live." },
+      { id: "release", actor: "ai", who: "Builder and release agent", title: "Merges and releases",
+        does: "updates with main, merges, and releases this one feature right away",
+        result: "the feature is live for players, and quick to undo",
+        change: "Changed: each feature is released when it is done, no longer in batches.",
+        side: [
+          { kind: "async", actor: "human", who: "Design harness owner", title: "Verifies the designs",
+            does: "approves or adjusts what the builder drew on the Unverified page in Paper", result: "corrections and, where useful, a new design rule" },
+          { kind: "async", actor: "human", who: "Tech harness owner", title: "Spot-checks the code",
+            does: "looks at big or risky changes after the merge", result: "refactor work or a new tech rule" },
+          { kind: "async", actor: "human", who: "Product harness owner", title: "Plays it",
+            does: "plays the new feature in the live game", result: "adjustments to the product harness" }
+        ] },
+      { id: "inform", actor: "ai", who: "Release agent", title: "Informs and updates",
+        does: "publishes the release note with a short video, and updates the docs and the definitions doc",
+        result: "players know what changed, and so does the system",
+        side: [
+          { kind: "async", actor: "ai", who: "/status", title: "Daily digest",
+            does: "summarises what was built, merged and released, and what waits on a person", result: "everyone sees the state without a meeting" }
+        ] },
+      { id: "review", actor: "human", gate: true, who: "The Product Engineer who asked", title: "Measures and reviews",
+        does: "after 30 days, looks at how often players use it and whether its goal was reached",
+        result: "keep, improve, widen or remove; the feature is closed",
+        change: "New: every feature is measured and reviewed." }
+    ],
+    rules: [
+      ["Never without a person", "The game spec, the three harnesses, the agents themselves, GitHub settings, and anything that removes data. Agents propose; the owner merges."],
+      ["An agent stops and asks when", "a reviewer still blocks after three rounds, the description contradicts itself, or the spec has no answer."],
+      ["The queue", "Only decided, ready issues, in priority order. Suggestions are not in it until a Product Engineer accepts them."]
+    ]
+  }
 ];
