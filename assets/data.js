@@ -354,9 +354,9 @@ window.FRENEMY = {
       speedH: 12, speedA: 24, rings: ["product", "design"] },
     { id: "dev", name: "Development", who: "Agents lead, people approve", cadence: "around the clock", main: true, flows: ["dev", "auto"],
       speedH: 28, speedA: 9, rings: ["tech", "design"] },
-    { id: "product", name: "Product harness", who: "Product harness owner", cadence: "after each release", flows: ["product"], speed: 19, targets: ["ideation"] },
-    { id: "design", name: "Design harness", who: "Design harness owner", cadence: "after each merge", flows: ["design"], speed: 23, targets: ["ideation", "dev"] },
-    { id: "tech", name: "Tech harness", who: "Tech harness owner", cadence: "sampled, after merges", flows: ["tech"], speed: 27, targets: ["dev"] }
+    { id: "product", name: "Product harness management", who: "Product harness owner", cadence: "after each release", flows: ["product"], speed: 19, targets: ["ideation"] },
+    { id: "design", name: "Design harness management", who: "Design harness owner", cadence: "after each merge", flows: ["design"], speed: 23, targets: ["ideation", "dev"] },
+    { id: "tech", name: "Tech harness management", who: "Tech harness owner", cadence: "sampled, after merges", flows: ["tech"], speed: 27, targets: ["dev"] }
   ],
   flows: {
     input: {
@@ -432,7 +432,7 @@ window.FRENEMY = {
       ]
     },
     product: {
-      title: "Product harness", sub: "What is worth building, and what things mean",
+      title: "Product harness management", sub: "What is worth building, and what things mean",
       steps: [
         { id: "live", actor: "ai", who: "Release agent", title: "Releases a feature",
           does: "puts a finished feature live for players", result: "something new to play" },
@@ -446,7 +446,7 @@ window.FRENEMY = {
       ]
     },
     design: {
-      title: "Design harness", sub: "Shared by ideation and development",
+      title: "Design harness management", sub: "Shared by ideation and development",
       steps: [
         { id: "drawn", actor: "ai", who: "Prototype agent and builder", title: "Draw what is missing",
           does: "sketch flows during ideation and add new screens to the Unverified page in Paper while building", result: "designs that move fast, clearly marked as not yet checked" },
@@ -461,7 +461,7 @@ window.FRENEMY = {
       ]
     },
     tech: {
-      title: "Tech harness", sub: "Keeping the code healthy, by sampling instead of gating",
+      title: "Tech harness management", sub: "Keeping the code healthy, by sampling instead of gating",
       steps: [
         { id: "merged", actor: "ai", who: "Builder", title: "Merges to main",
           does: "lands each finished feature after all checks pass", result: "new code on main, already live" },

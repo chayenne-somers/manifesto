@@ -65,7 +65,7 @@
 .pi p i{font-style:italic;font-family:var(--note);font-size:15.5px;color:var(--ink-2)}
 .pi small{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre-text);margin-top:4px}
 .pi .chg{display:block;font-size:13px;color:var(--teal);margin-top:4px}
-.loops{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.85fr);grid-template-areas:'. design design .' 'product ideation dev tech';gap:4px 10px;align-items:center;margin:26px 0 6px}
+.loops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:'ideation ideation ideation dev dev dev' 'product product design design tech tech';gap:0 10px;align-items:center;margin:26px 0 6px}
 .loops{position:relative}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
 .links .out{stroke:var(--ochre);stroke-width:1.6;stroke-dasharray:5 5;fill:none;opacity:.75}
@@ -78,9 +78,9 @@
 .loop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .ring{position:relative;width:min(100%,160px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;text-align:center;padding:20px;transition:border-color .2s,box-shadow .2s}
 .loop.big .ring{width:min(86%,250px);border-width:2.5px;padding:30px 34px}
-.loop.big{padding:44px 6px}
-.loop[data-l=design]{justify-self:center;width:auto}
-.loop[data-l=design] .ring{width:150px}
+.loop.big{padding:48px 6px 40px}
+.loop[data-l=ideation]{justify-items:end;padding-right:30px}
+.loop[data-l=dev]{justify-items:start;padding-left:30px}
 .loop:hover .ring{border-color:var(--ink-3)}
 .loop[aria-pressed=true] .ring{border-color:var(--teal)!important;box-shadow:0 0 0 5px var(--teal-soft)}
 .ring.send{box-shadow:0 0 0 6px rgba(14,94,99,.18)}
@@ -95,7 +95,7 @@
 .ph.t{top:12px;left:50%;transform:translateX(-50%)}.ph.r{right:10px;top:50%;transform:translateY(-50%)}.ph.b{bottom:12px;left:50%;transform:translateX(-50%)}.ph.l{left:10px;top:50%;transform:translateY(-50%)}
 .lcap{font-size:12.5px;color:var(--ink-3);text-align:center;max-width:200px}
 .ovnote{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;font-size:13.5px;color:var(--ink-2);margin:4px 0 0}
-@media(max-width:860px){.loops{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'ideation dev' 'product tech' 'design design'}.loop.big .ring{width:min(80%,170px);padding:18px 14px}.loop.big .ring b{font-size:17px}.loop.big .ring small{font-size:11.5px}.loop.big{padding:30px 2px}
+@media(max-width:860px){.loops{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:'ideation ideation ideation dev dev dev' 'product product design design tech tech';gap:0 6px}.loop:not(.big) .ring{padding:10px}.loop:not(.big) .ring b{font-size:13px}.loop:not(.big) .ring small{display:none}.loop:not(.big) .ring em{font-size:11px}.lcap{display:none}.loop[data-l=ideation]{padding-right:4px}.loop[data-l=dev]{padding-left:4px}.loop.big .ring{width:min(80%,170px);padding:18px 14px}.loop.big .ring b{font-size:17px}.loop.big .ring small{font-size:11.5px}.loop.big{padding:30px 2px}
 }
 .fsec{margin-top:40px}
 .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:3px double var(--ink)}
