@@ -77,9 +77,10 @@
 .loop{width:100%;appearance:none;background:none;border:0;padding:6px;cursor:pointer;font:inherit;color:inherit;display:grid;justify-items:center;gap:8px;border-radius:14px}
 .loop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .ring{position:relative;width:min(100%,176px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;text-align:center;padding:20px;transition:border-color .2s,box-shadow .2s}
-.loop.big .ring{width:min(100%,330px);border-width:2.5px;padding:46px}
+.loop.big .ring{width:min(100%,300px);border-width:2.5px;padding:46px 74px}
 .loop:hover .ring{border-color:var(--ink-3)}
-.loop[aria-pressed=true] .ring{border-color:var(--teal);box-shadow:0 0 0 5px var(--teal-soft)}
+.loop[aria-pressed=true] .ring{border-color:var(--teal)!important;box-shadow:0 0 0 5px var(--teal-soft)}
+.ring.send{box-shadow:0 0 0 6px rgba(14,94,99,.18)}
 .orbit{position:absolute;inset:-2px;border-radius:50%;animation:spin var(--sp) linear infinite;pointer-events:none}
 .orbit i{position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--paper)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -88,10 +89,11 @@
 .ring small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.35}
 .ring em{display:block;font:italic 400 13.5px var(--note);color:var(--ochre-text);margin-top:4px}
 .ph{position:absolute;font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);background:var(--paper);padding:2px 6px;border-radius:99px}
-.ph.t{top:-11px;left:50%;transform:translateX(-50%)}.ph.r{right:-26px;top:50%;transform:translateY(-50%)}.ph.b{bottom:-11px;left:50%;transform:translateX(-50%)}.ph.l{left:-26px;top:50%;transform:translateY(-50%)}
+.ph.t{top:12px;left:50%;transform:translateX(-50%)}.ph.r{right:10px;top:50%;transform:translateY(-50%)}.ph.b{bottom:12px;left:50%;transform:translateX(-50%)}.ph.l{left:10px;top:50%;transform:translateY(-50%)}
 .lcap{font-size:12.5px;color:var(--ink-3);text-align:center;max-width:200px}
 .ovnote{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;font-size:13.5px;color:var(--ink-2);margin:4px 0 0}
-@media(max-width:860px){.loops{grid-template-columns:repeat(2,minmax(0,1fr))}.lcol{display:contents}.lmid{grid-column:1/-1;order:-1}.loop.big .ring{width:min(100%,280px)}.ph.r{right:-10px}.ph.l{left:-10px}}
+@media(max-width:860px){.loops{grid-template-columns:repeat(2,minmax(0,1fr))}.lcol{display:contents}.lmid{grid-column:1/-1;order:-1}.loop.big .ring{width:min(78%,260px);padding:40px 62px}
+.loop.big{padding:34px 6px}}
 .fsec{margin-top:40px}
 .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:3px double var(--ink)}
 .fhead h2{font:900 clamp(24px,3vw,32px)/1.05 "Inter Tight";letter-spacing:-.03em;margin:0;color:var(--teal)}
@@ -124,7 +126,7 @@
         <span><i class="sw-chg">New</i>Added or changed for Sync</span>
       </div>
       <div class="loops" id="loops" role="group" aria-label="Loops"></div>
-      <p class="ovnote"><span>Each loop runs at its own pace. Click one to see its flow.</span><span><i class="ad" style="width:9px;height:9px;background:var(--teal);vertical-align:middle;margin-right:6px"></i>Rules: each harness loop adds one when it completes, and product building runs on them from then on</span><span><i class="ad" style="width:8px;height:8px;background:var(--ochre);vertical-align:middle;margin-right:6px"></i>Fixes from the autonomous lane</span></p>
+      <p class="ovnote"><span>Each loop runs at its own pace. Click one to see its flow.</span><span>Each ring around product building is a harness, and its dots are that harness's rules. When a harness loop finishes a round, it adds a rule to its ring; product building runs on them from then on.</span><span><i class="ad" style="width:8px;height:8px;background:var(--ochre);vertical-align:middle;margin-right:6px"></i>Fixes from the autonomous lane</span></p>
 
       <div class="layout">
         <div id="flows"></div>
@@ -147,14 +149,16 @@
   const esc = x => String(x);
 
   // Overview of loops
+  const TONE = { design: "#0e5e63", tech: "#5a9c96", product: "#2b2b29" };
   const ringHtml = L => {
     const dots = L.main
-      ? `<span class="orbit" style="--sp:${L.speed}s"><i style="--c:var(--ink)"></i></span><span class="orbit" style="--sp:${Math.round(L.speed * 0.55)}s;animation-direction:normal"><i style="--c:var(--ochre)"></i></span>`
-      : `<span class="orbit" style="--sp:${L.speed}s"><i style="--c:${L.actor === "ai" ? "var(--ochre)" : "var(--ink)"}"></i></span>`;
+      ? `<span class="orbit" style="--sp:${L.speed}s"><i style="--c:var(--ink)"></i></span><span class="orbit" style="--sp:${Math.round(L.speed * 0.55)}s"><i style="--c:var(--ochre)"></i></span>`
+      : "";
     const phases = L.phases ? `<span class="ph t">${L.phases[0]}</span><span class="ph r">${L.phases[1]}</span><span class="ph b">${L.phases[2]}</span><span class="ph l">${L.phases[3]}</span>` : "";
+    const tone = TONE[L.id] ? ` style="border-color:${TONE[L.id]}66"` : (L.id === "auto" ? ` style="border-color:#c98b2b66"` : "");
+    const cap = L.main ? "" : `<span class="lcap">${L.id === "auto" ? "Runs on its own; sends fixes into the centre" : "Async: looks at work after it ships, adds rules to its ring"}</span>`;
     return `<button type="button" class="loop${L.main ? " big" : ""}" data-l="${L.id}" aria-pressed="false">
-      <span class="ring">${dots}${phases}<span><b>${L.name}</b><small>${L.who}</small><em>${L.cadence}</em></span></span>
-      ${L.main ? "" : `<span class="lcap">${L.actor === "ai" ? "Runs on its own; sends fixes in" : "Async: looks at work after it ships, sends rules in"}</span>`}
+      <span class="ring"${tone}>${dots}${phases}<span><b>${L.name}</b><small>${L.who}</small><em>${L.cadence}</em></span></span>${cap}
     </button>`;
   };
   const byId = id => S.loops.find(l => l.id === id);
@@ -163,14 +167,24 @@
     `<div class="lmid">${ringHtml(byId("building"))}</div>` +
     `<div class="lcol">${ringHtml(byId("product"))}${ringHtml(byId("auto"))}</div>`;
 
-  // Rules: harness loops push dots that join the ring around product building
+  // Each harness has its own ring around product building, holding its rules.
   const loopsEl = document.getElementById("loops");
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "links"); svg.setAttribute("aria-hidden", "true");
   loopsEl.prepend(svg);
-  const sats = ["design", "tech", "product", "auto"];
+  const HARN = [
+    { id: "design", label: "Design", i: 1, lap: 44, dir: 1 },
+    { id: "tech", label: "Tech", i: 2, lap: 58, dir: -1 },
+    { id: "product", label: "Product", i: 3, lap: 50, dir: 1 }
+  ];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bigRing = loopsEl.querySelector('.loop[data-l="building"] .ring');
+  const t0 = performance.now(), MAXR = 6;
   let G = null;
+  const layer = { rings: document.createElementNS(NS, "g"), dots: document.createElementNS(NS, "g") };
+  svg.append(layer.rings, layer.dots);
+  const R = h => G.big.r + 4 + h.i * G.gap;
   function layout() {
     const box = loopsEl.getBoundingClientRect();
     const geo = id => {
@@ -179,70 +193,77 @@
     };
     svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
     G = { big: geo("building") };
-    sats.forEach(id => G[id] = geo(id));
+    G.gap = Math.max(9, Math.min(14, G.big.r * 0.085));
+    ["design", "tech", "product", "auto"].forEach(id => G[id] = geo(id));
+    layer.rings.innerHTML = HARN.map(h => {
+      const rr = R(h), src = G[h.id];
+      const ang = Math.atan2(src.y - G.big.y, src.x - G.big.x) + (h.i - 2) * 0.16;
+      const lx = G.big.x + Math.cos(ang) * (rr + 6), ly = G.big.y + Math.sin(ang) * (rr + 6);
+      const anchor = Math.cos(ang) < -0.2 ? "end" : Math.cos(ang) > 0.2 ? "start" : "middle";
+      return `<circle cx="${G.big.x}" cy="${G.big.y}" r="${rr}" fill="none" stroke="${TONE[h.id]}" stroke-opacity=".3" stroke-width="1.2"/>` +
+        `<text x="${lx}" y="${ly + 3.5}" text-anchor="${anchor}" style="font:700 10px Inter,sans-serif;letter-spacing:.08em;fill:${TONE[h.id]};paint-order:stroke;stroke:#fdfbf6;stroke-width:4px">${h.label.toUpperCase()}</text>`;
+    }).join("");
   }
   layout();
   new ResizeObserver(layout).observe(loopsEl);
   if (document.fonts) document.fonts.ready.then(layout);
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const bigRing = loopsEl.querySelector('.loop[data-l="building"] .ring');
-  const LAP = 46, MAX = 14, t0 = performance.now();
-  const ruleColor = "#0e5e63", fixColor = "#c98b2b";
-  const rules = [], flyers = [], fired = {};
-  const dot = (r, fill) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", r); c.setAttribute("fill", fill); svg.append(c); return c; };
-  const ringPos = (ang, now) => {
-    const a = ang + ((now - t0) / 1000) * (Math.PI * 2 / LAP);
-    const R = G.big.r + 13;
-    return { x: G.big.x + Math.cos(a) * R, y: G.big.y + Math.sin(a) * R };
-  };
-  // A few rules are already in place when the page opens.
-  for (let i = 0; i < 7; i++) rules.push({ ang: -Math.PI / 2 + i * (Math.PI * 2 / 7) + 0.3, el: dot(4, ruleColor), born: t0 - 1e6 });
+  const dot = (r, fill) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", r); c.setAttribute("fill", fill); layer.dots.append(c); return c; };
+  const spin = (h, now) => h.dir * ((now - t0) / 1000) * (Math.PI * 2 / h.lap);
+  const pos = (h, ang, now) => { const a = ang + spin(h, now), rr = R(h); return { x: G.big.x + Math.cos(a) * rr, y: G.big.y + Math.sin(a) * rr }; };
+  const rules = { design: [], tech: [], product: [] }, flyers = [], fired = {};
+  HARN.forEach(h => { for (let k = 0; k < 3; k++) rules[h.id].push({ ang: k * (Math.PI * 2 / 3) + h.i * 0.7, el: dot(3.6, TONE[h.id]) }); });
 
-  function addRule(ang, now) {
-    rules.push({ ang, el: dot(4, ruleColor), born: now });
-    if (rules.length > MAX) { const old = rules.shift(); old.fade = now; flyers.push(old); }
-    bigRing.classList.add("bump"); setTimeout(() => bigRing.classList.remove("bump"), 650);
-  }
+  const flash = (el, cls, ms) => { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   function frame(now) {
     if (!G) return;
-    rules.forEach(r => { const p = ringPos(r.ang, now); r.el.setAttribute("cx", p.x); r.el.setAttribute("cy", p.y); });
+    HARN.forEach(h => rules[h.id].forEach(r => { const p = pos(h, r.ang, now); r.el.setAttribute("cx", p.x); r.el.setAttribute("cy", p.y); }));
     if (still) return;
     const t = (now - t0) / 1000;
-    sats.forEach(id => {
-      const k = Math.floor(t / byId(id).speed);
+    ["design", "tech", "product", "auto"].forEach(id => {
+      const sp = byId(id).speed, k = Math.floor(t / sp);
       if (k > 0 && fired[id] !== k) {
         fired[id] = k;
-        const from = { x: G[id].x, y: G[id].y - G[id].r };
-        const isFix = id === "auto";
-        // aim for the gap on the ring nearest to where the dot comes from
-        const ang = Math.atan2(from.y - G.big.y, from.x - G.big.x) - ((now - t0) / 1000) * (Math.PI * 2 / LAP);
-        flyers.push({ id, from, ang, start: now, isFix, el: dot(isFix ? 3.5 : 4.5, isFix ? fixColor : ruleColor) });
+        const src = G[id], h = HARN.find(x => x.id === id);
+        const dx = G.big.x - src.x, dy = G.big.y - src.y, d = Math.hypot(dx, dy) || 1;
+        const from = { x: src.x + dx / d * src.r, y: src.y + dy / d * src.r };
+        flash(loopsEl.querySelector(`.loop[data-l="${id}"] .ring`), "send", 700);
+        if (h) {
+          const ang = Math.atan2(from.y - G.big.y, from.x - G.big.x) - spin(h, now);
+          flyers.push({ h, from, ang, start: now, el: dot(4.6, TONE[id]) });
+        } else {
+          flyers.push({ fix: true, from, start: now, el: dot(3.4, "#c98b2b") });
+        }
       }
     });
     for (let i = flyers.length - 1; i >= 0; i--) {
       const f = flyers[i];
       if (f.fade) {
-        const q = (now - f.fade) / 1000; const p = ringPos(f.ang, now);
+        const q = (now - f.fade) / 900, p = pos(f.h, f.ang, now);
         f.el.setAttribute("cx", p.x); f.el.setAttribute("cy", p.y); f.el.setAttribute("opacity", Math.max(0, 1 - q));
         if (q >= 1) { f.el.remove(); flyers.splice(i, 1); }
         continue;
       }
       const q = Math.min(1, (now - f.start) / 1500), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
-      const to = ringPos(f.ang, now);
-      const cx = (f.from.x + to.x) / 2, cy = Math.min(f.from.y, to.y) - 60;
+      const to = f.fix ? { x: G.big.x, y: G.big.y } : pos(f.h, f.ang, now);
+      const cx = (f.from.x + to.x) / 2, cy = Math.min(f.from.y, to.y) - 50;
       const x = (1 - e) * (1 - e) * f.from.x + 2 * (1 - e) * e * cx + e * e * to.x;
       const y = (1 - e) * (1 - e) * f.from.y + 2 * (1 - e) * e * cy + e * e * to.y;
       f.el.setAttribute("cx", x); f.el.setAttribute("cy", y);
+      if (f.fix) f.el.setAttribute("opacity", q > .8 ? (1 - q) * 5 : 1);
       if (q >= 1) {
-        flyers.splice(i, 1);
-        if (f.isFix) { f.el.remove(); bigRing.classList.add("bump"); setTimeout(() => bigRing.classList.remove("bump"), 500); }
-        else { f.el.remove(); addRule(f.ang, now); }
+        flyers.splice(i, 1); f.el.remove();
+        flash(bigRing, "bump", 600);
+        if (!f.fix) {
+          const list = rules[f.h.id];
+          list.push({ ang: f.ang, el: dot(3.6, TONE[f.h.id]) });
+          if (list.length > MAXR) { const old = list.shift(); flyers.push({ h: f.h, ang: old.ang, el: old.el, fade: now }); }
+        }
       }
     }
   }
-  const loop = now => { frame(now); if (!still) requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+  const run = now => { frame(now); if (!still) requestAnimationFrame(run); };
+  requestAnimationFrame(run);
   if (still) new ResizeObserver(() => frame(performance.now())).observe(loopsEl);
 
   // Flow rendering
