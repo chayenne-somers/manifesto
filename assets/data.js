@@ -350,46 +350,56 @@ window.FRENEMY = {
   title: "Frenemy Zone",
   context: "Frenemy Zone is a browser card game built by a small team with AI agents. Everyone on the team is a Product Engineer; some also own one of the three harnesses (product, design or tech), the rules the agents work by.",
   loops: [
-    { id: "building", name: "Product building", who: "Product Engineers and agents", cadence: "per feature", main: true, flows: ["input", "dev"],
-      phases: ["Input", "Build", "Release", "Review"], speed: 14 },
-    { id: "design", name: "Design harness", who: "Design harness owner", cadence: "after each merge", flows: ["design"], speed: 22, actor: "human" },
-    { id: "tech", name: "Tech harness", who: "Tech harness owner", cadence: "sampled, after merges", flows: ["tech"], speed: 27, actor: "human" },
-    { id: "product", name: "Product harness", who: "Product harness owner", cadence: "after each release", flows: ["product"], speed: 19, actor: "human" },
-    { id: "auto", name: "Autonomous lane", who: "Agents, on their own", cadence: "every hour", flows: ["auto"], speed: 8, actor: "ai" }
+    { id: "ideation", name: "Ideation", who: "People lead, agents support", cadence: "at human pace", main: true, flows: ["input"],
+      speedH: 12, speedA: 24, rings: ["product", "design"] },
+    { id: "dev", name: "Development", who: "Agents lead, people approve", cadence: "around the clock", main: true, flows: ["dev", "auto"],
+      speedH: 28, speedA: 9, rings: ["tech", "design"] },
+    { id: "product", name: "Product harness", who: "Product harness owner", cadence: "after each release", flows: ["product"], speed: 19, targets: ["ideation"] },
+    { id: "design", name: "Design harness", who: "Design harness owner", cadence: "after each merge", flows: ["design"], speed: 23, targets: ["ideation", "dev"] },
+    { id: "tech", name: "Tech harness", who: "Tech harness owner", cadence: "sampled, after merges", flows: ["tech"], speed: 27, targets: ["dev"] }
   ],
   flows: {
     input: {
-      title: "Product input", sub: "From an idea to decided work in the queue",
+      title: "Ideation", sub: "From an idea to a decided description, and the review after release",
       steps: [
         { id: "request", actor: "human", who: "Any Product Engineer", title: "Brings a request",
           does: "has an idea, a feature or a bug and runs /intake", result: "an intake conversation starts",
           side: [{ kind: "async", actor: "ai", who: "QA reviewer and feature reviews", title: "Suggestions arrive",
             does: "QA notes ideas while testing, and feature reviews propose improvements", result: "suggestions waiting for a decision, never in the queue yet" }] },
         { id: "intake", actor: "ai", who: "Intake agent", title: "Writes the feature description",
-          does: "reads the game spec, the three harnesses and the definitions doc, then asks up to five questions",
+          does: "reads the product harness, the design harness and the definitions doc, then asks up to five questions",
           result: "a description with goal, done-when, success measure, definitions used and changed, release note and size",
-          change: "Now includes a success measure and the definitions it uses and changes." },
+          change: "Now includes a success measure and the definitions it uses and changes.",
+          side: [{ kind: "async", actor: "ai", who: "Prototype agent", title: "Builds a quick prototype",
+            does: "makes a rough playable version in a preview when the idea needs testing first", result: "something to react to before deciding",
+            change: "New: ideation can use agents too." }] },
         { id: "approve", actor: "human", gate: true, who: "The same Product Engineer", title: "Answers and approves",
           does: "answers the questions, sets the priority and approves the description", result: "decided work",
           side: [{ kind: "async", actor: "human", who: "Any Product Engineer", title: "Decides on suggestions",
             does: "accepts or drops waiting suggestions at /triage", result: "accepted ones go through intake; undecided ones are dropped after a set time" }] },
-        { id: "queue", actor: "ai", who: "The queue", title: "Waits to be picked up",
-          does: "holds the ready issue in priority order, next to the few other decided items", result: "work that will be picked up, never a wish list",
-          change: "Changed: the queue holds only decided work." }
+        { id: "queue", actor: "ai", who: "The queue", title: "Hands it to development",
+          does: "holds the ready issue in priority order, next to the few other decided items", result: "a decided description that development will pick up; never a wish list",
+          change: "Changed: the queue holds only decided work, and the description is all development needs." },
+        { id: "usage", actor: "ai", who: "Analytics agent, 30 days after release", title: "Prepares the numbers",
+          does: "collects how often players use the feature and whether its success measure was reached", result: "a short usage report",
+          change: "New: every feature is measured." },
+        { id: "review", actor: "human", gate: true, who: "The Product Engineer who asked", title: "Reviews the feature",
+          does: "reads the usage report and plays the feature", result: "keep, improve, widen or remove; improvements start again as a request",
+          change: "New: every feature is reviewed and closed." }
       ]
     },
     dev: {
-      title: "Dev", sub: "From the queue to live, and the review after",
+      title: "Development", sub: "From a decided description to a live feature",
       steps: [
         { id: "start", actor: "ai", who: "Build starter", title: "Picks up the top of the queue",
           does: "claims the highest-priority ready issue when a Product Engineer runs /build, or by itself every hour", result: "one build session for this issue" },
         { id: "build", actor: "ai", who: "Builder", title: "Builds the feature",
           does: "plans, designs missing screens in Paper (marked unverified), writes code and tests, and splits larger features over subagents",
           result: "a pull request with its own preview of the game", change: "New: every pull request gets its own preview." },
-        { id: "checks", actor: "ai", who: "Checks and four reviewers, at the same time", title: "Checks every change",
-          does: "runs the automated checks, the definition examples as tests, the undescribed-change check, and the tech, design, product and QA reviewers",
+        { id: "checks", actor: "ai", who: "Checks and reviewers, at the same time", title: "Checks every change",
+          does: "runs the automated checks, the definition examples as tests, the undescribed-change check against the description, and the tech, design and QA reviewers",
           result: "a pass, or findings that go back to the builder, at most three rounds",
-          change: "New: definition examples as tests and the undescribed-change check.",
+          change: "Changed: product rules arrive through the description, so development checks against the description.",
           side: [{ kind: "exception", actor: "human", who: "Owner of that harness", title: "Steps in when still blocked",
             does: "decides when a reviewer still blocks after three rounds", result: "a decision, and usually a new rule so it does not happen again" }] },
         { id: "preview", actor: "human", gate: true, who: "The Product Engineer who asked", title: "Approves in the preview",
@@ -398,62 +408,14 @@ window.FRENEMY = {
         { id: "release", actor: "ai", who: "Builder and release agent", title: "Merges and releases",
           does: "updates with main, merges, and releases this one feature right away", result: "the feature is live for players, and quick to undo",
           change: "Changed: each feature is released when it is done, no longer in batches.",
-          side: [{ kind: "async", actor: "human", who: "Design, tech and product harness owners", title: "Follow up afterwards",
+          side: [{ kind: "async", actor: "human", who: "Design and tech harness owners", title: "Follow up afterwards",
             does: "each look at the new work in their own loop", result: "corrections and new rules, without holding anything up" }] },
         { id: "inform", actor: "ai", who: "Release agent", title: "Informs and updates",
-          does: "publishes the release note with a short video, and updates the docs and the definitions doc", result: "players know what changed, and so does the system" },
-        { id: "review", actor: "human", gate: true, who: "The Product Engineer who asked, 30 days later", title: "Measures and reviews",
-          does: "looks at how often players use it and whether its goal was reached", result: "keep, improve, widen or remove; improvements go back to product input",
-          change: "New: every feature is measured and reviewed." }
-      ]
-    },
-    design: {
-      title: "Design harness", sub: "Keeping the look right, without blocking anyone",
-      steps: [
-        { id: "drawn", actor: "ai", who: "Builder", title: "Draws what is missing",
-          does: "adds new screens to the Unverified page in Paper while building", result: "designs that ship, clearly marked as not yet checked" },
-        { id: "look", actor: "human", who: "Design harness owner", title: "Reviews unverified designs",
-          does: "looks at what was drawn and released since the last review", result: "a list of what is fine and what is off" },
-        { id: "fix", actor: "both", who: "Design harness owner, with an agent", title: "Fixes it directly",
-          does: "adjusts the designs in Paper; an agent carries the change into the code", result: "the corrected design, live, without sending work back" },
-        { id: "rule", actor: "human", gate: true, who: "Design harness owner", title: "Turns it into a rule",
-          does: "adds a recurring correction to the design harness or the component library; agents may propose, only the owner merges", result: "a rule agents follow from the next build" },
-        { id: "use", actor: "ai", who: "Builder and design reviewer", title: "Use the new rule",
-          does: "read the updated harness on every build and review", result: "the same correction is not needed twice" }
-      ]
-    },
-    tech: {
-      title: "Tech harness", sub: "Keeping the code healthy, by sampling instead of gating",
-      steps: [
-        { id: "merged", actor: "ai", who: "Builder", title: "Merges to main",
-          does: "lands each finished feature after all checks pass", result: "new code on main, already live" },
-        { id: "sample", actor: "human", who: "Tech harness owner", title: "Spot-checks",
-          does: "reviews big or risky changes, and a sample of the rest", result: "findings, or confidence that the checks are doing their job" },
-        { id: "act", actor: "both", who: "Tech harness owner, with agents", title: "Acts on findings",
-          does: "puts refactors in the queue as decided work, or lets the autonomous lane clean up", result: "the codebase improves without stopping feature work" },
-        { id: "rule", actor: "human", gate: true, who: "Tech harness owner", title: "Adds a rule or a check",
-          does: "writes a lint rule, a structural test or an agent instruction with an error message that teaches the fix", result: "a check that runs on every pull request" },
-        { id: "control", actor: "human", who: "Tech harness owner, monthly", title: "Reviews the controls",
-          does: "looks at what each check caught, how serious it was and what it cost", result: "loosen, keep or tighten each control, based on evidence",
-          change: "New: every control has to earn its place." }
-      ]
-    },
-    product: {
-      title: "Product harness", sub: "Keeping the game's rules and meaning clear",
-      steps: [
-        { id: "live", actor: "ai", who: "Release agent", title: "Releases a feature",
-          does: "puts a finished feature live for players", result: "something new to play" },
-        { id: "play", actor: "human", who: "Product harness owner", title: "Plays it",
-          does: "plays the new feature in the live game", result: "a feel for whether it fits the game" },
-        { id: "spec", actor: "human", gate: true, who: "Product harness owner", title: "Updates the spec and definitions",
-          does: "clarifies the game spec, the product harness and the definitions doc where the feature showed a gap; agents may propose, only the owner merges",
-          result: "clear rules for the next feature", change: "New: the definitions doc, with examples that run as tests." },
-        { id: "use", actor: "ai", who: "Intake agent and product reviewer", title: "Use the new rules",
-          does: "read the updated spec and definitions on every intake and review", result: "fewer questions and fewer conflicts next time" }
+          does: "publishes the release note with a short video, and updates the docs and the definitions doc", result: "players know what changed; the feature goes back to ideation for its review" }
       ]
     },
     auto: {
-      title: "Autonomous lane", sub: "What agents do on their own, around the clock",
+      title: "Development, around the clock", sub: "What the development agents do without anyone pressing a button",
       steps: [
         { id: "hourly", actor: "ai", who: "Build starter, every hour", title: "Keeps the queue moving",
           does: "starts the next ready issue when there is room", result: "nothing decided waits long" },
@@ -468,11 +430,56 @@ window.FRENEMY = {
           side: [{ kind: "async", actor: "human", who: "Every Product Engineer", title: "Reads it",
             does: "scans the digest in the morning", result: "steps in only where something waits on them" }] }
       ]
+    },
+    product: {
+      title: "Product harness", sub: "What is worth building, and what things mean",
+      steps: [
+        { id: "live", actor: "ai", who: "Release agent", title: "Releases a feature",
+          does: "puts a finished feature live for players", result: "something new to play" },
+        { id: "play", actor: "human", who: "Product harness owner", title: "Plays it",
+          does: "plays the new feature in the live game, and reads the reviews from ideation", result: "a feel for whether it fits the game" },
+        { id: "spec", actor: "human", gate: true, who: "Product harness owner", title: "Updates the spec and definitions",
+          does: "clarifies the game spec, the product harness and the definitions doc where a feature showed a gap; agents may propose, only the owner merges",
+          result: "clear rules for the next idea", change: "New: the definitions doc, with examples that run as tests." },
+        { id: "use", actor: "ai", who: "Intake agent", title: "Uses the new rules",
+          does: "reads the updated spec and definitions on every intake", result: "better descriptions, so development needs no product rules of its own" }
+      ]
+    },
+    design: {
+      title: "Design harness", sub: "Shared by ideation and development",
+      steps: [
+        { id: "drawn", actor: "ai", who: "Prototype agent and builder", title: "Draw what is missing",
+          does: "sketch flows during ideation and add new screens to the Unverified page in Paper while building", result: "designs that move fast, clearly marked as not yet checked" },
+        { id: "look", actor: "human", who: "Design harness owner", title: "Reviews unverified designs",
+          does: "looks at what was drawn and released since the last review", result: "a list of what is fine and what is off" },
+        { id: "fix", actor: "both", who: "Design harness owner, with an agent", title: "Fixes it directly",
+          does: "adjusts the designs in Paper; an agent carries the change into the code", result: "the corrected design, live, without sending work back" },
+        { id: "rule", actor: "human", gate: true, who: "Design harness owner", title: "Turns it into a rule",
+          does: "adds a recurring correction to the design harness or the component library; agents may propose, only the owner merges", result: "a rule both circles follow from now on" },
+        { id: "use", actor: "ai", who: "Intake and prototype agents, builder and design reviewer", title: "Use the new rule",
+          does: "read the updated harness in ideation and in development", result: "the same correction is not needed twice" }
+      ]
+    },
+    tech: {
+      title: "Tech harness", sub: "Keeping the code healthy, by sampling instead of gating",
+      steps: [
+        { id: "merged", actor: "ai", who: "Builder", title: "Merges to main",
+          does: "lands each finished feature after all checks pass", result: "new code on main, already live" },
+        { id: "sample", actor: "human", who: "Tech harness owner", title: "Spot-checks",
+          does: "reviews big or risky changes, and a sample of the rest", result: "findings, or confidence that the checks are doing their job" },
+        { id: "act", actor: "both", who: "Tech harness owner, with agents", title: "Acts on findings",
+          does: "puts refactors in the queue as decided work, or lets development's agents clean up", result: "the codebase improves without stopping feature work" },
+        { id: "rule", actor: "human", gate: true, who: "Tech harness owner", title: "Adds a rule or a check",
+          does: "writes a lint rule, a structural test or an agent instruction with an error message that teaches the fix", result: "a check that runs on every pull request" },
+        { id: "control", actor: "human", who: "Tech harness owner, monthly", title: "Reviews the controls",
+          does: "looks at what each check caught, how serious it was and what it cost", result: "loosen, keep or tighten each control, based on evidence",
+          change: "New: every control has to earn its place." }
+      ]
     }
   },
   rules: [
     ["Never without a person", "The game spec, the three harnesses, the agents themselves, GitHub settings, and anything that removes data. Agents propose; the owner merges."],
-    ["An agent stops and asks when", "a reviewer still blocks after three rounds, the description contradicts itself, or the spec has no answer."],
+    ["The description is the bridge", "Ideation turns product rules into a description; development builds and checks against that description, not against the product harness."],
     ["The queue", "Only decided, ready issues, in priority order. Suggestions are not in it until a Product Engineer accepts them."]
   ]
 };
