@@ -66,6 +66,13 @@
 .pi small{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre-text);margin-top:4px}
 .pi .chg{display:block;font-size:13px;color:var(--teal);margin-top:4px}
 .loops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:10px 18px;align-items:center;margin:26px 0 6px}
+.loops{position:relative}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.links .out{stroke:var(--ochre);stroke-width:1.6;stroke-dasharray:5 5;fill:none;opacity:.75}
+.links .in{stroke:var(--teal);stroke-width:2;fill:none;opacity:.8}
+.loops .loop{position:relative;z-index:1}
+@media(max-width:860px){.links{display:none}}
+.ring.bump{box-shadow:0 0 0 7px rgba(14,94,99,.22)!important;border-color:var(--teal)!important}
 .lcol{display:grid;gap:22px}
 .loop{width:100%;appearance:none;background:none;border:0;padding:6px;cursor:pointer;font:inherit;color:inherit;display:grid;justify-items:center;gap:8px;border-radius:14px}
 .loop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -117,7 +124,7 @@
         <span><i class="sw-chg">New</i>Added or changed for Sync</span>
       </div>
       <div class="loops" id="loops" role="group" aria-label="Loops"></div>
-      <p class="ovnote"><span>Each loop runs at its own pace. Click one to see its flow.</span><span>Harness loops look at work after it ships and feed rules back in.</span></p>
+      <p class="ovnote"><span>Each loop runs at its own pace. Click one to see its flow.</span><span><i class="sw-async" style="vertical-align:middle;margin-right:6px;border-top-color:var(--ochre)"></i>Finished work goes out to be looked at</span><span><i style="display:inline-block;width:26px;border-top:2px solid var(--teal);vertical-align:middle;margin-right:6px"></i>Rules come back in and change how the next feature is built</span></p>
 
       <div class="layout">
         <div id="flows"></div>
@@ -147,7 +154,7 @@
     const phases = L.phases ? `<span class="ph t">${L.phases[0]}</span><span class="ph r">${L.phases[1]}</span><span class="ph b">${L.phases[2]}</span><span class="ph l">${L.phases[3]}</span>` : "";
     return `<button type="button" class="loop${L.main ? " big" : ""}" data-l="${L.id}" aria-pressed="false">
       <span class="ring">${dots}${phases}<span><b>${L.name}</b><small>${L.who}</small><em>${L.cadence}</em></span></span>
-      ${L.main ? "" : `<span class="lcap">${L.actor === "ai" ? "Runs on its own; people read the digest" : "Async: looks at work after it ships"}</span>`}
+      ${L.main ? "" : `<span class="lcap">${L.actor === "ai" ? "Runs on its own; fixes flow straight back in" : "Async: looks at work after it ships, sends rules back in"}</span>`}
     </button>`;
   };
   const byId = id => S.loops.find(l => l.id === id);
@@ -155,6 +162,78 @@
     `<div class="lcol">${ringHtml(byId("design"))}${ringHtml(byId("tech"))}</div>` +
     `<div class="lmid">${ringHtml(byId("building"))}</div>` +
     `<div class="lcol">${ringHtml(byId("product"))}${ringHtml(byId("auto"))}</div>`;
+
+  // Connections: work goes out, rules come back in
+  const loopsEl = document.getElementById("loops");
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "links"); svg.setAttribute("aria-hidden", "true");
+  loopsEl.prepend(svg);
+  const sats = ["design", "tech", "product", "auto"];
+  let paths = {};
+  function layout() {
+    const box = loopsEl.getBoundingClientRect();
+    const geo = id => {
+      const r = loopsEl.querySelector(`.loop[data-l="${id}"] .ring`).getBoundingClientRect();
+      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, r: r.width / 2 + 4 };
+    };
+    const big = geo("building");
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    svg.innerHTML = `<defs><marker id="lk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0e5e63"/></marker></defs>`;
+    paths = {};
+    sats.forEach(id => {
+      const c = geo(id);
+      const dx = c.x - big.x, dy = c.y - big.y, d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d, nx = -uy * 7, ny = ux * 7;
+      const out = `M${big.x + ux * big.r + nx} ${big.y + uy * big.r + ny} L${c.x - ux * c.r + nx} ${c.y - uy * c.r + ny}`;
+      const inn = `M${c.x - ux * c.r - nx} ${c.y - uy * c.r - ny} L${big.x + ux * big.r - nx} ${big.y + uy * big.r - ny}`;
+      const po = document.createElementNS(NS, "path"); po.setAttribute("class", "out"); po.setAttribute("d", out);
+      const pi = document.createElementNS(NS, "path"); pi.setAttribute("class", "in"); pi.setAttribute("d", inn); pi.setAttribute("marker-end", "url(#lk)");
+      svg.append(po, pi);
+      paths[id] = { out: po, in: pi };
+    });
+  }
+  layout();
+  new ResizeObserver(layout).observe(loopsEl);
+  if (document.fonts) document.fonts.ready.then(layout);
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) {
+    const t0 = performance.now(), packets = [], fired = {};
+    const bigRing = loopsEl.querySelector('.loop[data-l="building"] .ring');
+    const emit = (id, dir) => {
+      const el = document.createElementNS(NS, "circle");
+      el.setAttribute("r", dir === "in" ? 5 : 4);
+      el.setAttribute("fill", dir === "in" ? "#0e5e63" : "#c98b2b");
+      svg.append(el);
+      packets.push({ id, dir, el, start: performance.now() });
+    };
+    const bigSpeed = byId("building").speed;
+    const tick = now => {
+      const t = (now - t0) / 1000;
+      sats.forEach(id => {
+        const sp = byId(id).speed;
+        const kIn = Math.floor(t / sp);
+        if (kIn > 0 && fired[id + "in"] !== kIn) { fired[id + "in"] = kIn; emit(id, "in"); }
+      });
+      const kOut = Math.floor((t - bigSpeed / 2) / bigSpeed);
+      if (t > bigSpeed / 2 && fired.out !== kOut) { fired.out = kOut; ["design", "tech", "product"].forEach(id => emit(id, "out")); }
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i], path = paths[p.id] && paths[p.id][p.dir];
+        const f = (now - p.start) / 1600;
+        if (!path || f >= 1) {
+          p.el.remove(); packets.splice(i, 1);
+          if (p.dir === "in" && f >= 1) { bigRing.classList.add("bump"); setTimeout(() => bigRing.classList.remove("bump"), 650); }
+          continue;
+        }
+        const len = path.getTotalLength(), pt = path.getPointAtLength(len * f);
+        p.el.setAttribute("cx", pt.x); p.el.setAttribute("cy", pt.y);
+        p.el.setAttribute("opacity", Math.min(1, f * 6, (1 - f) * 6));
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 
   // Flow rendering
   const tagHtml = it => {
