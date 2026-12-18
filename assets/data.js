@@ -348,14 +348,15 @@ window.NEW_IN_SYNC = [
 // change: how a step differs from the team's earlier way of working.
 window.FRENEMY = {
   title: "Frenemy Zone",
-  context: "Frenemy Zone is a browser card game built by a small team with AI agents. Everyone on the team is a Product Engineer; some also own one of the three harnesses (product, design or tech), the rules the agents work by.",
+  context: "Frenemy Zone is a browser card game built by a small team with AI agents. Everyone on the team is a Product Engineer; some also own a harness, the rules the agents work by. There are four: product, design, tech and security. Because the team is small, the tech harness owner also owns security; a larger team would give it its own owner.",
   loops: [
     { id: "ideation", name: "Ideation", who: "People lead, agents support", cadence: "at human pace", main: true, flows: ["input"],
-      speedH: 12, speedA: 24, rings: ["product", "design"] },
+      speedH: 12, speedA: 24, rings: ["product", "design", "security"] },
     { id: "dev", name: "Development", who: "Agents lead, people approve", cadence: "around the clock", main: true, flows: ["dev", "auto"],
-      speedH: 28, speedA: 9, rings: ["tech", "design"] },
+      speedH: 28, speedA: 9, rings: ["tech", "design", "security"] },
     { id: "product", name: "Product harness management", who: "Product harness owner", cadence: "after each release", flows: ["product"], speed: 19, targets: ["ideation"] },
     { id: "design", name: "Design harness management", who: "Design harness owner", cadence: "after each merge", flows: ["design"], speed: 23, targets: ["ideation", "dev"] },
+    { id: "security", name: "Security harness management", who: "Tech harness owner, combined", cadence: "on every change, reviewed weekly", flows: ["security"], speed: 31, targets: ["ideation", "dev"] },
     { id: "tech", name: "Tech harness management", who: "Tech harness owner", cadence: "sampled, after merges", flows: ["tech"], speed: 27, targets: ["dev"] }
   ],
   flows: {
@@ -460,6 +461,25 @@ window.FRENEMY = {
           does: "read the updated harness in ideation and in development", result: "the same correction is not needed twice" }
       ]
     },
+    security: {
+      title: "Security harness management", sub: "Combined with tech in this small team; its own owner in a larger one",
+      steps: [
+        { id: "ask", actor: "ai", who: "Intake agent", title: "Asks about player data",
+          does: "follows the security harness when a feature touches accounts, chat or payments, and adds what data it uses to the description", result: "security questions settled before anything is built",
+          change: "New: security starts in ideation, not at release." },
+        { id: "scan", actor: "ai", who: "Security reviewer", title: "Checks every change",
+          does: "looks for secrets, unsafe input, missing permission checks and risky dependencies in each pull request, next to the other reviewers", result: "a pass, or findings that go back to the builder",
+          side: [{ kind: "async", actor: "ai", who: "Dependency agent, weekly", title: "Watches the packages",
+            does: "checks the game's dependencies for known vulnerabilities", result: "update pull requests that go through the normal flow" }] },
+        { id: "review", actor: "human", who: "Security owner (the tech harness owner here)", title: "Reviews the findings",
+          does: "reads the week's findings and looks at every change to login, accounts or payments", result: "confidence, or a fix put in the queue as decided work" },
+        { id: "rule", actor: "human", gate: true, who: "Security owner", title: "Adds a rule or a hook",
+          does: "writes a rule for the reviewer, or a hook that blocks a dangerous action outright when there are no exceptions; agents may propose, only the owner merges", result: "the same risk is caught automatically from now on" },
+        { id: "shadow", actor: "ai", who: "New security checks", title: "Run in shadow mode first",
+          does: "assess live changes without blocking anything, while the owner compares their verdicts with their own", result: "a check is only switched on once it proves it is right",
+          change: "New: a check earns its place before it can block work." }
+      ]
+    },
     tech: {
       title: "Tech harness management", sub: "Keeping the code healthy, by sampling instead of gating",
       steps: [
@@ -478,7 +498,7 @@ window.FRENEMY = {
     }
   },
   rules: [
-    ["Never without a person", "The game spec, the three harnesses, the agents themselves, GitHub settings, and anything that removes data. Agents propose; the owner merges."],
+    ["Never without a person", "The game spec, every harness, the agents themselves, GitHub settings, and anything that removes data. Agents propose; the owner merges."],
     ["The description is the bridge", "Ideation turns product rules into a description; development builds and checks against that description, not against the product harness."],
     ["The queue", "Only decided, ready issues, in priority order. Suggestions are not in it until a Product Engineer accepts them."]
   ]

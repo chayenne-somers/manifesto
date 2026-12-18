@@ -65,7 +65,7 @@
 .pi p i{font-style:italic;font-family:var(--note);font-size:15.5px;color:var(--ink-2)}
 .pi small{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--ochre-text);margin-top:4px}
 .pi .chg{display:block;font-size:13px;color:var(--teal);margin-top:4px}
-.loops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:'ideation ideation ideation dev dev dev' 'product product design design tech tech';gap:0 10px;align-items:center;margin:26px 0 6px}
+.loops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:'ideation ideation dev dev' 'product design security tech';gap:0 10px;align-items:center;margin:26px 0 6px}
 .loops{position:relative}
 .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
 .links .out{stroke:var(--ochre);stroke-width:1.6;stroke-dasharray:5 5;fill:none;opacity:.75}
@@ -79,8 +79,8 @@
 .ring{position:relative;width:min(100%,160px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;text-align:center;padding:20px;transition:border-color .2s,box-shadow .2s}
 .loop.big .ring{width:min(86%,250px);border-width:2.5px;padding:30px 34px}
 .loop.big{padding:48px 6px 40px}
-.loop[data-l=ideation]{justify-items:end;padding-right:30px}
-.loop[data-l=dev]{justify-items:start;padding-left:30px}
+.loop[data-l=ideation]{justify-items:end;padding-right:56px}
+.loop[data-l=dev]{justify-items:start;padding-left:56px}
 .loop:hover .ring{border-color:var(--ink-3)}
 .loop[aria-pressed=true] .ring{border-color:var(--teal)!important;box-shadow:0 0 0 5px var(--teal-soft)}
 .ring.send{box-shadow:0 0 0 6px rgba(14,94,99,.18)}
@@ -95,7 +95,7 @@
 .ph.t{top:12px;left:50%;transform:translateX(-50%)}.ph.r{right:10px;top:50%;transform:translateY(-50%)}.ph.b{bottom:12px;left:50%;transform:translateX(-50%)}.ph.l{left:10px;top:50%;transform:translateY(-50%)}
 .lcap{font-size:12.5px;color:var(--ink-3);text-align:center;max-width:200px}
 .ovnote{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;font-size:13.5px;color:var(--ink-2);margin:4px 0 0}
-@media(max-width:860px){.loops{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:'ideation ideation ideation dev dev dev' 'product product design design tech tech';gap:0 6px}.loop:not(.big) .ring{padding:10px}.loop:not(.big) .ring b{font-size:13px}.loop:not(.big) .ring small{display:none}.loop:not(.big) .ring em{font-size:11px}.lcap{display:none}.loop[data-l=ideation]{padding-right:4px}.loop[data-l=dev]{padding-left:4px}.loop.big .ring{width:min(80%,170px);padding:18px 14px}.loop.big .ring b{font-size:17px}.loop.big .ring small{font-size:11.5px}.loop.big{padding:30px 2px}
+@media(max-width:860px){.loops{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'ideation dev' 'product design' 'security tech';gap:0 8px}.loop:not(.big) .ring em{display:none}.loop:not(.big) .ring{padding:10px}.loop:not(.big) .ring b{font-size:13px}.loop:not(.big) .ring small{display:none}.loop:not(.big) .ring em{font-size:11px}.lcap{display:none}.loop[data-l=ideation]{padding-right:12px}.loop[data-l=dev]{padding-left:12px}.loop:not(.big) .ring{width:min(100%,118px)}.loop.big .ring{width:min(74%,150px);padding:14px 10px}.loop.big .ring b{font-size:16px}.loop.big .ring small{font-size:11px}.loop.big{padding:30px 2px}.loop.big[data-l=ideation]{padding-right:16px}.loop.big[data-l=dev]{padding-left:16px}
 }
 .fsec{margin-top:40px}
 .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:3px double var(--ink)}
@@ -153,7 +153,7 @@
   const esc = x => String(x);
 
   // Overview of loops
-  const TONE = { product: "#2b2b29", design: "#0e5e63", tech: "#5a9c96" };
+  const TONE = { product: "#2b2b29", design: "#0e5e63", tech: "#5a9c96", security: "#8a8780" };
   const byId = id => S.loops.find(l => l.id === id);
   const ringHtml = L => {
     const dots = L.main
@@ -175,9 +175,9 @@
   loopsEl.prepend(svg);
   const layer = { rings: document.createElementNS(NS, "g"), dots: document.createElementNS(NS, "g") };
   svg.append(layer.rings, layer.dots);
-  const MAINS = ["ideation", "dev"], HARNS = ["product", "design", "tech"];
-  const LAPS = { ideation: { product: 48, design: 60 }, dev: { tech: 52, design: 64 } };
-  const DIRS = { ideation: { product: 1, design: -1 }, dev: { tech: -1, design: 1 } };
+  const MAINS = ["ideation", "dev"], HARNS = ["product", "design", "security", "tech"];
+  const LAPS = { ideation: { product: 48, design: 60, security: 70 }, dev: { tech: 52, design: 64, security: 74 } };
+  const DIRS = { ideation: { product: 1, design: -1, security: 1 }, dev: { tech: -1, design: 1, security: -1 } };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const t0 = performance.now(), MAXR = 5;
   let G = null;
@@ -195,8 +195,8 @@
     G.gap = Math.max(7, Math.min(12, G.dev.r * 0.08));
     let html = "";
     MAINS.forEach(m => byId(m).rings.forEach(h => {
-      const rr = R(m, h), src = G[h];
-      const ang = Math.atan2(src.y - G[m].y, src.x - G[m].x);
+      const rr = R(m, h), i = ringIndex(m, h) - 1;
+      const ang = m === "ideation" ? Math.PI * (0.83 + i * 0.17) : Math.PI * (0.17 - i * 0.17);
       const lx = G[m].x + Math.cos(ang) * (rr + 6), ly = G[m].y + Math.sin(ang) * (rr + 6);
       const anchor = Math.cos(ang) < -0.25 ? "end" : Math.cos(ang) > 0.25 ? "start" : "middle";
       html += `<circle cx="${G[m].x}" cy="${G[m].y}" r="${rr}" fill="none" stroke="${TONE[h]}" stroke-opacity=".3" stroke-width="1.2"/>`;

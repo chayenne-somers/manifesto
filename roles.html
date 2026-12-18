@@ -12,7 +12,7 @@
   <div class="page-head wrap">
     <div class="eyebrow">Reference implementation</div>
     <h1>Who owns what</h1>
-    <p>Product Engineers own outcomes. Leads own a part of the machine. Agents do the work but own nothing. The titles belong to the reference implementation; the principle underneath is that everything has exactly one human owner.</p>
+    <p>Product Engineers own outcomes. Harness owners each own a part of the machine. Agents do the work but own nothing. The titles belong to the reference implementation; the principle underneath is that everything has exactly one human owner.</p>
   </div>
 
   <section style="padding-top:16px">
@@ -31,23 +31,38 @@
         </div>
       </div>
 
-      <h2 style="font-size:1.4rem;margin-top:40px">Owning the machine</h2>
-      <p class="muted" style="max-width:720px">Leads check alongside the work, never in front of it. They fix what they find themselves and turn it into a rule, so the same problem never comes back.</p>
+      <h2 style="font-size:1.4rem;margin-top:40px">Owning the machine: harnesses</h2>
+      <p class="muted" style="max-width:720px">A harness is the set of rules the agents follow in one area. Each harness has one owner, who checks alongside the work, never in front of it, fixes what they find and turns it into a rule so the same problem never comes back.</p>
       <div class="grid grid-3" style="margin-top:16px">
         <div class="card" style="border-top:5px solid var(--t-system)">
-          <h3>Harness Lead</h3>
-          <p>Owns how code gets built: agent rules, code quality, architecture.</p>
-          <p class="muted small">Reviews after merge, samples hotspots, refactors, turns findings into rules. A say upfront only on big structural decisions.</p>
+          <h3>Product harness</h3>
+          <p>What is worth building and what things mean.</p>
+          <p class="muted small">The product spec and the definitions doc. Feeds ideation, and reaches development through the description.</p>
         </div>
         <div class="card" style="border-top:5px solid var(--t-system)">
-          <h3>Design Lead</h3>
-          <p>Owns the design library, patterns and look and feel.</p>
-          <p class="muted small">Fixes design issues directly instead of sending them back. Keeps the library readable for agents. A say upfront only on new patterns.</p>
+          <h3>Design harness</h3>
+          <p>The design library, patterns and look and feel.</p>
+          <p class="muted small">Fixes design issues directly instead of sending them back. Feeds both ideation and development.</p>
         </div>
         <div class="card" style="border-top:5px solid var(--t-system)">
-          <h3>Specialists</h3>
-          <p>Own one domain each, through a specialist agent: security, privacy, performance, accessibility.</p>
-          <p class="muted small">Maintain their agent's rules, decide what counts as serious, handle escalations. Often part-time, across many teams.</p>
+          <h3>Tech harness</h3>
+          <p>How code gets built: agent rules, code quality, architecture.</p>
+          <p class="muted small">Reviews after merge, samples hotspots, refactors. A say upfront only on big structural decisions.</p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--t-system)">
+          <h3>Security harness</h3>
+          <p>What must never go wrong: data, access, secrets, dependencies.</p>
+          <p class="muted small">Starts in ideation by asking what data a feature touches. New checks run in shadow mode before they can block work.</p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--t-system)">
+          <h3>As many as you need</h3>
+          <p>Privacy, accessibility, performance, compliance, brand, content.</p>
+          <p class="muted small">Add a harness whenever an area keeps needing the same corrections. Most are part-time, and one owner can serve many teams.</p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--ochre)">
+          <h3>Combine when cost matters</h3>
+          <p>One person can own several harnesses.</p>
+          <p class="muted small">A small team might give tech and security to one owner. The harnesses stay separate, so they can move to their own owner as the team grows.</p>
         </div>
       </div>
 
@@ -68,7 +83,7 @@
         <div class="card"><h3>Ownership is not blame</h3><p class="muted">The owner fixes the problem and makes sure it cannot happen again.</p></div>
         <div class="card"><h3>Never a single point of failure</h3><p class="muted">Every owner has a named backup, and written knowledge means work continues while they are away.</p></div>
       </div>
-      <p class="muted small" style="margin-top:16px">Open question: how many Product Engineers can one Harness Lead support?</p>
+      <p class="muted small" style="margin-top:16px">Open question: how many Product Engineers can one harness owner support?</p>
     </div>
   </section>
 </main>
