@@ -527,6 +527,6 @@ window.MANIFESTO = [
     meaning: "The person who asks for the work also approves the result. Every handover is a place where intent gets lost." },
   { theme: "intent", title: "Information travels with the work.",
     meaning: "Sharing information is a step in the flow, so everyone can see what is happening and who works with whom, without asking." },
-  { theme: "system", title: "Avoid abundance.", open: true,
-    meaning: "Not more than will be used, reviewed or needed. Still being defined." }
+  { theme: "system", title: "Build once, share by default.",
+    meaning: "Dashboards, skills, templates and agents are shared assets: findable by everyone, reused instead of rebuilt, and each with an owner. What only one person can reach is not part of the machine." }
 ];
