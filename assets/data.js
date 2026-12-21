@@ -503,3 +503,30 @@ window.FRENEMY = {
     ["The queue", "Only decided, ready issues, in priority order. Suggestions are not in it until a Product Engineer accepts them."]
   ]
 };
+
+// The general manifesto: applies to any work between humans and agents, not only software.
+// (PRINCIPLES above still feeds the map, the cases and the Agile comparison until they move over.)
+window.MANIFESTO = [
+  { theme: "delivery", title: "Delivered, not produced.",
+    meaning: "Work is done when it is used, not when it is made. A report nobody reads and a feature nobody uses are not finished." },
+  { theme: "delivery", title: "Every piece of work has a goal.",
+    meaning: "Set the goal before you start, measure before and after, then keep, improve or remove the result." },
+  { theme: "delivery", title: "Whole pieces of work, not slices or timeboxes.",
+    meaning: "Work moves in complete, meaningful units. The work sets the pace, not the calendar." },
+  { theme: "intent", title: "One written truth, with its reasons.",
+    meaning: "Humans, agents and tools follow the same written rules and definitions, and every rule says why it exists, not only what to do." },
+  { theme: "people", title: "Every quality topic has a human owner.",
+    meaning: "Each topic, from design to security, has one person who owns its quality. Agents own nothing, and every owner has a backup." },
+  { theme: "control", title: "Control deliberately.",
+    meaning: "Checks run alongside the work wherever nothing can break, and sit in the flow only where something is irreversible, risky or insecure. Specialists check async, and work that cannot break does not wait for a person." },
+  { theme: "system", title: "Improve the machine, not the output.",
+    meaning: "When something goes wrong, fix the rule that allowed it, not only the result, so it does not happen again." },
+  { theme: "people", title: "Interchangeable by design.",
+    meaning: "No flow is tied to one person or one agent. Humans and agents use the same tools, so either can take over." },
+  { theme: "people", title: "Minimise handovers.",
+    meaning: "The person who asks for the work also approves the result. Every handover is a place where intent gets lost." },
+  { theme: "intent", title: "Information travels with the work.",
+    meaning: "Sharing information is a step in the flow, so everyone can see what is happening and who works with whom, without asking." },
+  { theme: "system", title: "Avoid abundance.", open: true,
+    meaning: "Not more than will be used, reviewed or needed. Still being defined." }
+];
